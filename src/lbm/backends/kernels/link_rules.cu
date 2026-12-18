@@ -10,10 +10,12 @@
 // see each other's results, whatever the geometry. Both kernels touch only
 // the sparse boundary links, so they cost little next to the main kernel.
 //
-// Needs only `real_t`; the lattice preamble is not involved.
+// Needs `real_t` and storage.cuh (load_pop / store_pop); the lattice preamble
+// is not involved. With 16-bit storage the rules read decoded populations,
+// evaluate in real_t and store the code of the result, exactly like a kernel.
 
 extern "C" __global__ void rules_evaluate(
-    const real_t* __restrict__ F,
+    const store_t* __restrict__ F,
     const long long* __restrict__ slot,
     const real_t* __restrict__ coeff,
     const real_t* __restrict__ constant,
@@ -27,17 +29,17 @@ extern "C" __global__ void rules_evaluate(
     real_t value = constant[r];
     for (int t = 0; t < n_terms; ++t) {
         const size_t k = (size_t)t * n_rules + r;
-        value += coeff[k] * F[slot[k]];
+        value += coeff[k] * load_pop(F, slot[k]);
     }
     out[r] = value;
 }
 
 extern "C" __global__ void rules_write(
-    real_t* __restrict__ F,
+    store_t* __restrict__ F,
     const long long* __restrict__ target,
     const real_t* __restrict__ value,
     const int n_rules)
 {
     const int r = blockIdx.x * blockDim.x + threadIdx.x;
-    if (r < n_rules) F[target[r]] = value[r];
+    if (r < n_rules) store_pop(F, target[r], value[r]);
 }

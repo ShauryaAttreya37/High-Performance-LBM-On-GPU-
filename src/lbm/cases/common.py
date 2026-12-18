@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from lbm.backends import BACKENDS
+from lbm.params import COLLISION_MODELS
 from lbm.solver import Solver
 
 OUTPUT_DIR = Path("outputs")
@@ -56,5 +57,10 @@ def output_path(name: str) -> Path:
 def add_backend_arguments(parser) -> None:
     parser.add_argument("--backend", default="numpy", choices=BACKENDS)
     parser.add_argument("--dtype", default="float64", choices=("float32", "float64"))
-    parser.add_argument("--collision", default="trt", choices=("bgk", "trt"))
-    parser.add_argument("--plot", action="store_true", help="save a figure to outputs/")
+    parser.add_argument("--collision", default="trt", choices=COLLISION_MODELS)
+    parser.add_argument(
+        "--plot",
+        action="store_true",
+        help="save the figure data (npz) to outputs/; copy it to results/cases/ and draw it "
+        "with `python figures/make_figures.py cases`",
+    )

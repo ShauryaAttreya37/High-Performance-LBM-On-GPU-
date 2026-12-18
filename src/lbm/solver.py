@@ -15,6 +15,18 @@ for correctness checks and CI; with ``xp = cupy`` the same code runs on the
 GPU, but as a chain of separate kernels, each reading and writing all
 populations from global memory. The fused CUDA kernels in
 ``lbm.backends.cuda_solver`` do the four steps in one memory round trip.
+
+16-bit storage (``params.storage``, see ``lbm.storage``): a CUDA kernel
+computes in float32 but keeps only the 16-bit code of every population it
+stores. The reference emulates that by rounding through the same format
+everything a kernel would store: the initial state, the post-collision state
+of every step, and the values link rules write into the population buffer.
+Its state is then made of representable values only, and one GPU step taken
+from the same state agrees with one reference step to within an ulp of the
+16-bit format (the float32 arithmetic differs only in operation order).
+Over many steps the two still drift apart slowly: as soon as one rounding
+decision flips, each run adds its own rounding noise, which accumulates like
+a random walk (~10 ulps after 100 steps; see ``tests/test_storage.py``).
 """
 
 from __future__ import annotations
@@ -30,6 +42,7 @@ from lbm.diagnostics import MacroscopicFields, macroscopic_from_post_collision
 from lbm.equilibrium import equilibrium
 from lbm.link_rules import CompiledAffine, compile_rules, evaluate_affine
 from lbm.params import SimulationParams
+from lbm.storage import quantize
 from lbm.streaming import pull_stream
 
 DEFAULT_CHECK_EVERY = 500
@@ -91,6 +104,24 @@ class Solver(ABC):
     def _device_populations(self):
         """Post-collision populations in natural direction order, on the device."""
 
+    @abstractmethod
+    def _load_device_populations(self, f) -> None:
+        """Make ``f`` (device array, natural order, ``params.dtype``) the stored state."""
+
+    def load_populations(self, f) -> None:
+        """Replace the state by post-collision shifted populations ``f``, shape (q, *shape).
+
+        The inverse of ``populations()``, e.g. to restart from a saved state or
+        to put two solvers into exactly the same state. With 16-bit storage the
+        values are rounded through the format. ``time_step`` is not changed.
+        """
+        p = self.params
+        f = self.xp.array(f, dtype=p.dtype)  # a copy: the solver must not alias the caller's array
+        expected = (p.lattice.q, *p.shape)
+        if f.shape != expected:
+            raise ValueError(f"populations must have shape {expected}; got {f.shape}")
+        self._load_device_populations(f)
+
     def _velocity_components(self, ux, uy, uz) -> tuple:
         if self.params.d == 3:
             return (ux, uy, uz)
@@ -98,8 +129,8 @@ class Solver(ABC):
             raise ValueError("a 2D simulation has no z velocity; leave uz at 0")
         return (ux, uy)
 
-    def _initial_populations(self, rho, ux, uy, uz):
-        """Equilibrium populations whose reported velocity is the requested one.
+    def _initial_fields(self, rho, ux, uy, uz):
+        """Host float64 (rho, u) of the initial equilibrium, u shifted by F / (2 rho).
 
         The stored state is post-collision, and post-collision moments report
         rho u = sum c_i f*_i - F/2. Building the equilibrium with u + F/(2 rho)
@@ -112,6 +143,12 @@ class Solver(ABC):
             np.broadcast_to(np.asarray(u_a, dtype=np.float64), p.shape) + 0.5 * f_a / rho
             for u_a, f_a in zip(self._velocity_components(ux, uy, uz), p.force, strict=True)
         ]
+        return rho, u
+
+    def _initial_populations(self, rho, ux, uy, uz):
+        """Equilibrium populations whose reported velocity is the requested one."""
+        p = self.params
+        rho, u = self._initial_fields(rho, ux, uy, uz)
         xp = self.xp
         delta_rho = xp.asarray(rho - 1.0, dtype=p.dtype)
         return equilibrium(p.lattice, delta_rho, tuple(xp.asarray(a, dtype=p.dtype) for a in u), xp)
@@ -175,6 +212,11 @@ class Solver(ABC):
         """The stored state buffer, in ``state_layout`` order."""
         return self._device_populations()
 
+    @property
+    def _buffer_storage(self) -> str | None:
+        """Format of the codes in ``_state_buffer`` (None: plain float values)."""
+        return None
+
     def evaluate_affine(self, compiled: CompiledAffine) -> np.ndarray:
         """Host float64 values of compiled affine expressions on the current state."""
         xp = self.xp
@@ -184,7 +226,8 @@ class Solver(ABC):
             coeff=xp.asarray(compiled.coeff, dtype=dtype),
             constant=xp.asarray(compiled.constant, dtype=dtype),
         )
-        values = evaluate_affine(on_device, self._state_buffer().reshape(-1), xp)
+        buffer = self._state_buffer().reshape(-1)
+        values = evaluate_affine(on_device, buffer, xp, storage=self._buffer_storage)
         return to_host(values).astype(np.float64)
 
     def populations(self) -> np.ndarray:
@@ -232,6 +275,11 @@ class ReferenceSolver(Solver):
             params.lattice, params.solid, params.wall_velocity, xp, dtype=np.dtype(params.dtype)
         )
         self._rates = params.relaxation_rates
+        if params.relaxation_profile is not None:
+            # One rate pair per x column; shape (nx,) broadcasts over the last (x) axis.
+            self._rates = tuple(
+                xp.asarray(w, dtype=params.dtype) for w in params.relaxation_profile
+            )
         self._rules = None
         if params.link_rules is not None and len(params.link_rules):
             compiled = compile_rules(
@@ -250,31 +298,43 @@ class ReferenceSolver(Solver):
     def xp(self):
         return self._xp
 
+    def _stored(self, values):
+        """``values`` as a kernel would get them back from memory (rounded for 16-bit storage)."""
+        storage = self.params.storage
+        return values if storage is None else quantize(values, storage, self._xp)
+
     def initialize(self, rho=1.0, ux=0.0, uy=0.0, uz=0.0) -> None:
-        self._f = self._initial_populations(rho, ux, uy, uz)
+        self._f = self._stored(self._initial_populations(rho, ux, uy, uz))
         self.time_step = 0
 
     def _advance(self, steps: int) -> None:
         xp = self._xp
         lattice = self.params.lattice
         omega_plus, omega_minus = self._rates
-        for _ in range(steps):
+        for step in range(steps):
             force = self.params.force
             if self._ibm is not None:
-                local = self._ibm.force_field(self._f.reshape(-1), "reference")
-                self._field.reshape(lattice.d, -1)[:, self._ibm.nodes] = local
+                state = self._f.reshape(-1)
+                self._ibm.apply(self._field, state, "reference", self.time_step + step)
                 force = self._collision_force()
             streamed = pull_stream(lattice, self._f, xp)
             streamed = apply_bounce_back(lattice, streamed, self._f, self._links, xp)
             if self._rules is not None:
                 values = evaluate_affine(self._rules.values, self._f.reshape(-1), xp)
-                streamed.reshape(-1)[self._rules.target] = values
-            post = collide(lattice, streamed, omega_plus, omega_minus, force, xp)
+                # The GPU pre-pass writes rule values into the population buffer.
+                streamed.reshape(-1)[self._rules.target] = self._stored(values)
+            regularized = self.params.collision == "regularized"
+            post = self._stored(
+                collide(lattice, streamed, omega_plus, omega_minus, force, xp, regularized)
+            )
             # Solid nodes are never read except through bounce-back; keep their old values.
             self._f = xp.where(self._fluid, post, self._f)
 
     def _device_populations(self):
         return self._f
+
+    def _load_device_populations(self, f) -> None:
+        self._f = self._stored(f)
 
 
 def _to_device(compiled, xp, dtype):

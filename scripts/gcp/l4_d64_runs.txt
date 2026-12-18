@@ -1,0 +1,8 @@
+# Re 300 sphere wake at D = 64 (finest grid) for the convergence study; run alone on a
+# g2-standard-16 (64 GB host RAM: setup needs ~28 GB). Launch: run_l4.sh --runs-file l4_d64_runs.txt --skip-bench --machine-type g2-standard-16
+# 2. The finest grid, D=64 (1026x512x512 = 269 M nodes, float16s, ~14 GB on the GPU):
+#    153,600 steps at ~2368 MLUPS = ~4.8 h, plus ~15 min of setup. No volume snapshots;
+#    slices at 16 nodes/D. Host RAM during setup ~110 B/node = ~28 GB (measured
+#    105-112 B/node at D=24/32): launch with --machine-type g2-standard-16 (64 GB).
+#@hours 5.1
+uv run python -m lbm.cases.sphere_wake --reynolds 300 --diameter 64 --u 0.05 --collision trt --storage float16s --inlet-ramp on --convective-times 120 --slice-nodes-per-d 16 --out results/sphere_wake/re300-d64

@@ -34,7 +34,9 @@ from __future__ import annotations
 
 import argparse
 import math
+import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
@@ -47,18 +49,28 @@ from lbm.lattice import CS2, D2Q9
 from lbm.link_rules import AffineSet, LinkRules, bouzidi_rules, compile_affine
 from lbm.open_boundaries import open_channel
 from lbm.params import SimulationParams
+from lbm.records import RunRecord, environment_info, params_summary, write_record
 
 HEIGHT, LENGTH, DIAMETER, CENTRE = 0.41, 2.2, 0.1, (0.2, 0.2)
 VISCOSITY = 1e-3
 TESTS = {"2D-1": 0.3, "2D-2": 1.5}
 """Maximum inflow velocity U_m [m/s] of each test."""
-DEFAULT_U_MAX = {"2D-1": 0.01875, "2D-2": 0.05}
+DEFAULT_U_MAX = {"2D-1": 0.01875, "2D-2": 0.025}
 """Peak inflow in lattice units. LBM is weakly compressible: the channel's
 pressure drop raises the density near the cylinder by O(Ma^2), and the drag
 with it. 2D-1 at N = 40 gives C_D = 5.694 / 5.609 / 5.589 for u_max = 0.075 /
-0.0375 / 0.01875 (error ~ Ma^2, independent of N). At Re = 100 the viscous
-pressure drop is five times smaller, and a lower u_max would push tau too
-close to 1/2."""
+0.0375 / 0.01875 (error ~ Ma^2, independent of N). 2D-2 (float32) gives
+C_D,max = 3.286 / 3.251 at N = 40 and 3.276 / 3.238 at N = 80 for u_max =
+0.05 / 0.025: the same ~1 % excess at u_max = 0.05 at both N. At u_max =
+0.025, tau = 0.52 at N = 40 and 0.54 at N = 80; at N = 20 it would be 0.51,
+the stability warning limit, so coarse 2D-2 runs pass u_max = 0.05.
+
+The lift moves the same way: C_L,max = 1.0009 / 0.9916 at N = 80 for
+u_max = 0.05 / 0.025. Extrapolating both to u_max -> 0 as a + b u_max^2
+(two points only; the u^2 law is 2D-1's evidence, and tau changes with
+u_max too) gives C_D,max = 3.225 but C_L,max = 0.9886, just below the
+benchmark's [0.99, 1.01]. So at N = 80, u_max = 0.025 the lift is inside
+the interval partly thanks to the remaining compressibility bias."""
 INTERVALS = {
     "2D-1": {"cd": (5.57, 5.59), "cl": (0.0104, 0.0110), "dp": (0.1172, 0.1176)},
     "2D-2": {"cd": (3.22, 3.24), "cl": (0.99, 1.01), "st": (0.295, 0.305)},
@@ -191,12 +203,31 @@ class Observer:
 
 
 @dataclass(frozen=True)
+class RunInfo:
+    """What a run record needs besides the measured values."""
+
+    test: str
+    u_max: float
+    method: str
+    backend: str
+    params: dict
+    """``params_summary`` of the simulation."""
+    wall_seconds: float
+
+
+def _run_info(test: str, geometry: Geometry, method: str, backend: str, seconds: float):
+    u_max = 1.5 * geometry.u_mean
+    return RunInfo(test, u_max, method, backend, params_summary(geometry.params), seconds)
+
+
+@dataclass(frozen=True)
 class SteadyResult:
     n: int
     cd: float
     cl: float
     dp: float
     steps: int
+    run: RunInfo
 
 
 def run_steady(n: int = 20, backend: str = "numpy", dtype: str = "float64", **options):
@@ -207,9 +238,13 @@ def run_steady(n: int = 20, backend: str = "numpy", dtype: str = "float64", **op
     observe = Observer(geometry)
     interval = 2 * round(n / geometry.u_mean / 2)  # one convective time D / U
     tol = 1e-7 if dtype == "float64" else 1e-5
+    start = time.perf_counter()
     steps = run_until_steady(solver, observe, interval=interval, tol=tol, max_steps=5_000_000)
+    seconds = time.perf_counter() - start
     cd, cl, dp = observe(solver)
-    return SteadyResult(n, float(cd), float(cl), float(dp), steps)
+    method = options.get("method", "bouzidi")
+    run = _run_info("2D-1", geometry, method, backend, seconds)
+    return SteadyResult(n, float(cd), float(cl), float(dp), steps, run)
 
 
 @dataclass(frozen=True)
@@ -220,6 +255,8 @@ class PeriodicResult:
     strouhal: float
     steps: int
     history: np.ndarray
+    """Rows (time step, C_D, C_L, dp)."""
+    run: RunInfo
 
 
 def run_periodic(
@@ -238,12 +275,65 @@ def run_periodic(
     t_conv = n / geometry.u_mean
     every = max(2, 2 * round(t_conv / samples_per_time / 2))
     total = every * round(convective_times * t_conv / every)
+    start = time.perf_counter()
     solver.run(total, every=every, callback=observe)
+    seconds = time.perf_counter() - start
     history = np.asarray(observe.history)
     tail = history[len(history) * 3 // 4 :]
     t, cd, cl = tail[:, 0], tail[:, 1], tail[:, 2]
     strouhal = n / (lift_period(t, cl) * geometry.u_mean)
-    return PeriodicResult(n, float(cd.max()), float(cl.max()), strouhal, total, history)
+    run = _run_info("2D-2", geometry, options.get("method", "bouzidi"), backend, seconds)
+    return PeriodicResult(n, float(cd.max()), float(cl.max()), strouhal, total, history, run)
+
+
+def measured(result: SteadyResult | PeriodicResult) -> dict[str, float]:
+    """The benchmark quantities of a result, keyed as in ``INTERVALS``."""
+    if isinstance(result, SteadyResult):
+        return {"cd": result.cd, "cl": result.cl, "dp": result.dp}
+    return {"cd": result.cd_max, "cl": result.cl_max, "st": result.strouhal}
+
+
+def write_run_record(result: SteadyResult | PeriodicResult, directory: Path) -> Path:
+    """Write the run record (JSON) of a benchmark run and return its path.
+
+    The record holds the measured quantities, the benchmark intervals and
+    whether each value lies inside. A 2D-2 run also saves its C_D / C_L / dp
+    history next to the record, same name with ``.npz``.
+    """
+    run = result.run
+    values = measured(result)
+    intervals = INTERVALS[run.test]
+    inside = {k: bool(lo <= values[k] <= hi) for k, (lo, hi) in intervals.items()}
+    results = {
+        "test": run.test,
+        "n": result.n,
+        "u_max": run.u_max,
+        "method": run.method,
+        "measured": values,
+        "intervals": {k: list(v) for k, v in intervals.items()},
+        "inside_interval": inside,
+    }
+    record = RunRecord(
+        case=f"schaefer_turek_{run.test.replace('-', '').lower()}_n{result.n}",
+        params=run.params,
+        backend=run.backend,
+        steps=result.steps,
+        wall_seconds=run.wall_seconds,
+        mlups=None,
+        results=results,
+        environment=environment_info(),
+    )
+    path = write_record(record, directory)
+    if isinstance(result, PeriodicResult):
+        columns = result.history
+        np.savez(
+            path.with_suffix(".npz"),
+            step=columns[:, 0],
+            cd=columns[:, 1],
+            cl=columns[:, 2],
+            dp=columns[:, 3],
+        )
+    return path
 
 
 def lift_period(t: np.ndarray, cl: np.ndarray) -> float:
@@ -259,31 +349,44 @@ def lift_period(t: np.ndarray, cl: np.ndarray) -> float:
     return float(np.mean(np.diff(crossings)))
 
 
+DEFAULT_SIZES = {"2D-1": [20, 40], "2D-2": [40, 80]}
+"""CLI resolutions. 2D-2 starts at N = 40: at its default u_max, N = 20 puts
+tau at 0.51, the stability warning limit."""
+
+
+def _print_result(r: SteadyResult | PeriodicResult) -> None:
+    if isinstance(r, SteadyResult):
+        print(
+            f"N = {r.n:3d}: C_D = {r.cd:.4f}  C_L = {r.cl:.5f}  dp = {r.dp:.4f}  ({r.steps} steps)"
+        )
+        return
+    print(
+        f"N = {r.n:3d}: C_D,max = {r.cd_max:.4f}  C_L,max = {r.cl_max:.4f}  "
+        f"St = {r.strouhal:.4f}  ({r.steps} steps)"
+    )
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--test", default="2D-1", choices=tuple(TESTS))
-    parser.add_argument("--sizes", type=int, nargs="+", default=[20, 40])
+    parser.add_argument("--sizes", type=int, nargs="+", default=None, help="default per test")
     parser.add_argument("--method", default="bouzidi", choices=("bouzidi", "staircase", "ibm"))
     parser.add_argument("--u-max", type=float, default=None, help="peak inflow, lattice units")
+    parser.add_argument(
+        "--record-dir", type=Path, default=None, help="write a run record per run here"
+    )
     add_backend_arguments(parser)
     args = parser.parse_args(argv)
     bounds = INTERVALS[args.test]
     print(f"Schaefer-Turek {args.test}, {args.method}, {args.collision}, backend = {args.backend}")
     print("accepted: " + ", ".join(f"{k} in [{lo}, {hi}]" for k, (lo, hi) in bounds.items()))
-    for n in args.sizes:
+    run = run_steady if args.test == "2D-1" else run_periodic
+    for n in args.sizes or DEFAULT_SIZES[args.test]:
         options = {"collision": args.collision, "method": args.method, "u_max": args.u_max}
-        if args.test == "2D-1":
-            r = run_steady(n, args.backend, args.dtype, **options)
-            print(
-                f"N = {n:3d}: C_D = {r.cd:.4f}  C_L = {r.cl:.5f}  dp = {r.dp:.4f}  "
-                f"({r.steps} steps)"
-            )
-        else:
-            r = run_periodic(n, args.backend, args.dtype, **options)
-            print(
-                f"N = {n:3d}: C_D,max = {r.cd_max:.4f}  C_L,max = {r.cl_max:.4f}  "
-                f"St = {r.strouhal:.4f}  ({r.steps} steps)"
-            )
+        r = run(n, args.backend, args.dtype, **options)
+        _print_result(r)
+        if args.record_dir is not None:
+            print(f"  record: {write_run_record(r, args.record_dir)}")
 
 
 if __name__ == "__main__":

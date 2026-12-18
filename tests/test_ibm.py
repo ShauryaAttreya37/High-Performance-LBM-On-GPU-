@@ -49,6 +49,39 @@ def test_stencil_touching_a_wall_is_rejected():
         make_solver(params)
 
 
+def _open_channel_params(body, nx=40, ny=20):
+    from lbm.lattice import D2Q9
+    from lbm.open_boundaries import open_channel
+
+    inflow = np.array([0.02, 0.0])[:, None]
+    solid, rules = open_channel(D2Q9, np.zeros((ny, nx), dtype=bool), inflow)
+    return SimulationParams(
+        nx=nx, ny=ny, tau=0.8, dtype="float64", solid=solid, link_rules=rules, immersed=body
+    )
+
+
+def test_stencil_on_a_link_rule_target_is_rejected():
+    """A Zou-He inlet node is set by its rule, not by streaming: the IBM must not force it."""
+    body = ImmersedBoundary.from_ball(circle(3.0, 10.0, 1.0))  # stencil reaches x = 1
+    with pytest.raises(ValueError, match="link-rule target"):
+        make_solver(_open_channel_params(body))
+    clear = ImmersedBoundary.from_ball(circle(4.0, 10.0, 1.0))  # stencil starts at x = 2
+    make_solver(_open_channel_params(clear))
+
+
+def test_moving_stencil_reaching_a_link_rule_target_is_rejected_at_rebuild():
+    """The band rebuild of a moving body runs the same check, naming the time step."""
+    from lbm.ibm import RigidMotion
+
+    motion = RigidMotion.constant((0.5, 0.0), start=(30.0, 10.0))
+    body = ImmersedBoundary.from_ball(circle(30.0, 10.0, 2.0), motion=motion, band_margin=1)
+    solver = make_solver(_open_channel_params(body))  # outlet rule column x = 38
+    with pytest.raises(ValueError, match=r"at time step \d+: .*link-rule target") as info:
+        solver.run(30)
+    step = int(str(info.value).split("at time step ")[1].split(":")[0])
+    assert 0 < step < 30  # raised by a rebuild, not by the set-up
+
+
 def test_dimension_mismatch_is_rejected():
     with pytest.raises(ValueError, match="immersed"):
         SimulationParams(
@@ -93,12 +126,15 @@ def run_random(params, backend):
 @pytest.mark.parametrize("d", [2, 3])
 @pytest.mark.parametrize("backend", ["cupy", "cuda-naive", "cuda-aa"])
 def test_ibm_on_the_gpu_matches_the_reference(backend, d):
-    for dtype, tol in (("float64", 1e-15), ("float32", 1e-7)):
+    # The fused kernels sum in a different order than NumPy (atomics, per-marker totals).
+    # The body force is a small difference of marker forces that each are differences
+    # of velocities, so in float32 that alone moves it by ~2e-6 relative.
+    for dtype, tol, force_rtol in (("float64", 1e-15, 1e-14), ("float32", 1e-7, 1e-5)):
         params = ibm_params(d, dtype)
         ref, gpu = run_random(params, "numpy"), run_random(params, backend)
         fluid = params.fluid
         assert np.abs(ref.populations()[:, fluid] - gpu.populations()[:, fluid]).max() < tol
-        np.testing.assert_allclose(gpu.immersed_force, ref.immersed_force, rtol=10 * tol)
+        np.testing.assert_allclose(gpu.immersed_force, ref.immersed_force, rtol=force_rtol)
 
 
 def test_body_at_rest_in_fluid_at_rest_feels_no_force():

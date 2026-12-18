@@ -14,6 +14,9 @@
 //
 // TILE_X and TILE_Y are #defined by CudaSolver and must equal blockDim.
 //
+// With 16-bit storage the tile holds decoded real_t values: each halo value
+// is decoded once when it is staged, not once per neighbour that reads it.
+//
 // 2D only (CudaSolver refuses it for 3D grids). The signature matches the
 // other variants so one argument list serves all of them; nz is always 1 and
 // force_z always 0. A 3D halo tile would load (TILE_X+2)(TILE_Y+2)*3 values
@@ -22,14 +25,15 @@
 static_assert(!THREE_D, "the tiled kernel is 2D only");
 
 extern "C" __global__ void stream_collide_tiled(
-    const real_t* __restrict__ f_src,
-    real_t* __restrict__ f_dst,
+    const store_t* __restrict__ f_src,
+    store_t* __restrict__ f_dst,
     const unsigned char* __restrict__ solid,
     const real_t* __restrict__ wall_u,
     const real_t* __restrict__ force_field,
     const int nx, const int ny, const int nz,
     const real_t omega_plus, const real_t omega_minus,
-    const real_t force_x, const real_t force_y, const real_t force_z)
+    const real_t force_x, const real_t force_y, const real_t force_z
+    RELAXATION_PROFILE_PARAM)
 {
     Relaxation r{omega_plus, omega_minus, force_x, force_y, force_z};
     constexpr int HX = TILE_X + 2;  // tile width including the halo
@@ -49,12 +53,13 @@ extern "C" __global__ void stream_collide_tiled(
         const size_t g = (size_t)positive_mod(y0 + hy - 1, ny) * nx + positive_mod(x0 + hx - 1, nx);
         solid_tile[hy][hx] = solid[g];
 #pragma unroll
-        for (int i = 0; i < Q; ++i) tile[i][hy][hx] = f_src[i * n_nodes + g];
+        for (int i = 0; i < Q; ++i) tile[i][hy][hx] = load_pop(f_src, i * n_nodes + g);
     }
     __syncthreads();
 
     const int x = x0 + tx, y = y0 + ty;
     if (x >= nx || y >= ny || solid_tile[ty + 1][tx + 1] == SOLID) return;
+    LOAD_COLUMN_RATES(r, x);
     if (solid_tile[ty + 1][tx + 1] == FORCED) {
         add_local_force(r, force_field, (size_t)y * nx + x, n_nodes);
     }
@@ -75,5 +80,5 @@ extern "C" __global__ void stream_collide_tiled(
 
     const size_t node = (size_t)y * nx + x;
 #pragma unroll
-    for (int i = 0; i < Q; ++i) f_dst[i * n_nodes + node] = f[i];
+    for (int i = 0; i < Q; ++i) store_pop(f_dst, i * n_nodes + node, f[i]);
 }

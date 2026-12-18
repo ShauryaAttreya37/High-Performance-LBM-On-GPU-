@@ -1,0 +1,13 @@
+# One sphere-wake command per line, run from the repository root by l4_job.sh
+# (blank lines and lines starting with # are skipped), each as its own phase under
+# the job's time budget. Cheapest first, so a short budget still yields a result:
+# float16s (~1.1 h estimated), then float32 (~2.2 h). D=48 at Re 300 is a
+# 768x384x384 grid, ~8.7 GB of populations in float32 and half that in float16s,
+# so it needs the L4's 24 GB, not the 6 GB laptop GPU. 120 convective times is
+# 115,200 steps, passed explicitly so the cost does not change if the case
+# default does. --inlet-ramp on: D=48 sits exactly on the inlet's stability
+# limit (Re/D = 6.25); "auto" also turns the ramp on there, but the explicit
+# flag keeps these runs fixed if the default changes. The ramp (4 inlet
+# columns, tau 0.6 -> bulk) removes the inlet mode (lbm.open_boundaries).
+uv run python -m lbm.cases.sphere_wake --reynolds 300 --diameter 48 --u 0.05 --collision trt --convective-times 120 --inlet-ramp on --storage float16s --out results/sphere_wake
+uv run python -m lbm.cases.sphere_wake --reynolds 300 --diameter 48 --u 0.05 --collision trt --convective-times 120 --inlet-ramp on --out results/sphere_wake

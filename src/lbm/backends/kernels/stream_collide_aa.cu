@@ -29,14 +29,22 @@
 //
 // Memory: one buffer instead of two, and the even step's traffic is
 // perfectly aligned and node-local.
+//
+// 16-bit storage (storage.cuh): every slot holds a code, so a value that
+// passes through a slot is rounded once per store. The reflected value
+// stored in the odd step already includes the wall term, which the
+// two-lattice kernels add after loading instead: with a moving wall the two
+// schemes therefore round slightly different sums at wall links (an ulp of
+// the 16-bit format at most). Resting walls add zero, so nothing differs.
 
 extern "C" __global__ void aa_even(
-    real_t* __restrict__ F,
+    store_t* __restrict__ F,
     const unsigned char* __restrict__ solid,
     const real_t* __restrict__ force_field,
     const int nx, const int ny, const int nz,
     const real_t omega_plus, const real_t omega_minus,
-    const real_t force_x, const real_t force_y, const real_t force_z)
+    const real_t force_x, const real_t force_y, const real_t force_z
+    RELAXATION_PROFILE_PARAM)
 {
     Relaxation r{omega_plus, omega_minus, force_x, force_y, force_z};
     Node n;
@@ -44,26 +52,28 @@ extern "C" __global__ void aa_even(
     const size_t n_nodes = (size_t)nx * ny * nz;
     const unsigned char kind = solid[n.index];
     if (kind == SOLID) return;
+    LOAD_COLUMN_RATES(r, n.x);
     if (kind == FORCED) add_local_force(r, force_field, n.index, n_nodes);
 
     real_t f[Q];
 #pragma unroll
-    for (int i = 0; i < Q; ++i) f[i] = F[i * n_nodes + n.index];
+    for (int i = 0; i < Q; ++i) f[i] = load_pop(F, i * n_nodes + n.index);
 
     collide_node(f, r);
 
 #pragma unroll
-    for (int i = 0; i < Q; ++i) F[opp(i) * n_nodes + n.index] = f[i];
+    for (int i = 0; i < Q; ++i) store_pop(F, opp(i) * n_nodes + n.index, f[i]);
 }
 
 extern "C" __global__ void aa_odd(
-    real_t* __restrict__ F,
+    store_t* __restrict__ F,
     const unsigned char* __restrict__ solid,
     const real_t* __restrict__ wall_u,
     const real_t* __restrict__ force_field,
     const int nx, const int ny, const int nz,
     const real_t omega_plus, const real_t omega_minus,
-    const real_t force_x, const real_t force_y, const real_t force_z)
+    const real_t force_x, const real_t force_y, const real_t force_z
+    RELAXATION_PROFILE_PARAM)
 {
     Relaxation r{omega_plus, omega_minus, force_x, force_y, force_z};
     Node n;
@@ -71,6 +81,7 @@ extern "C" __global__ void aa_odd(
     const size_t n_nodes = (size_t)nx * ny * nz;
     const unsigned char kind = solid[n.index];
     if (kind == SOLID) return;
+    LOAD_COLUMN_RATES(r, n.x);
     if (kind == FORCED) add_local_force(r, force_field, n.index, n_nodes);
 
     real_t f[Q];
@@ -78,9 +89,9 @@ extern "C" __global__ void aa_odd(
     for (int i = 0; i < Q; ++i) {
         const size_t src = neighbour<-1>(i, n, nx, ny, nz);
         if (solid[src] == SOLID) {
-            f[i] = F[i * n_nodes + n.index] + wall_term(i, wall_u, src, n_nodes);
+            f[i] = load_pop(F, i * n_nodes + n.index) + wall_term(i, wall_u, src, n_nodes);
         } else {
-            f[i] = F[opp(i) * n_nodes + src];
+            f[i] = load_pop(F, opp(i) * n_nodes + src);
         }
     }
 
@@ -90,9 +101,9 @@ extern "C" __global__ void aa_odd(
     for (int i = 0; i < Q; ++i) {
         const size_t dst = neighbour<+1>(i, n, nx, ny, nz);
         if (solid[dst] == SOLID) {
-            F[opp(i) * n_nodes + n.index] = f[i] + wall_term(opp(i), wall_u, dst, n_nodes);
+            store_pop(F, opp(i) * n_nodes + n.index, f[i] + wall_term(opp(i), wall_u, dst, n_nodes));
         } else {
-            F[i * n_nodes + dst] = f[i];
+            store_pop(F, i * n_nodes + dst, f[i]);
         }
     }
 }

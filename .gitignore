@@ -4,6 +4,15 @@ docs/
 # Generated simulation and benchmark output
 outputs/
 
+# results/ holds the published evidence (run records, CSVs, summaries, small
+# force-history .npz, figures). Raw field dumps are regenerable from the run
+# records and too large for git; see results/README.md.
+results/**/*-slices.npz
+results/**/*-vol[0-9]*.npz
+results/**/interrupted/
+# Runtime state of a GCP VM session (PID file, logs), not evidence
+results/gcp/
+
 # Python
 __pycache__/
 *.py[cod]

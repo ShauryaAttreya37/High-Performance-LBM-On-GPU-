@@ -21,6 +21,8 @@ const GRID = colorant"#383835"
 const BAND = colorant"#2e2e2c"      # benchmark intervals, a step above the surface
 const BODY = colorant"#6b6a65"      # solid bodies drawn inside field maps
 const BLUE, ORANGE, AQUA = colorant"#3987e5", colorant"#d95926", colorant"#199e70"
+const YELLOW, MAGENTA = colorant"#c98500", colorant"#d55181"   # categorical slots 4, 5
+const REF_BAND = colorant"#4d4c48"  # reference intervals drawn over data panels
 # Fixed categorical order: the colour follows the method, not its position in a plot.
 const METHOD_STYLE = Dict(
     "Bouzidi" => (BLUE, :circle),
@@ -283,4 +285,81 @@ function social_figures(stem, x, y, frames, stats; hero = 1)
         end
     end
     return stem
+end
+
+# ---------------------------------------------------------------- shared helpers
+
+"Python strings with `\$...\$` math become LaTeX strings (text outside stays text)."
+tex(s) = occursin('\$', String(s)) ? LaTeXString(String(s)) : String(s)
+
+"Log-axis ticks at the powers of ten `exponents`, labelled 10^k (no 10^{-2.5})."
+decade_ticks(exponents) = (exp10.(exponents), [latexstring("10^{$k}") for k in exponents])
+
+"Elements of `present` in the fixed order `order`, then any others sorted."
+ordered(present, order) = [filter(in(present), order); sort(setdiff(present, order))]
+
+"`d` significant digits as a string (\"0.137\", \"1.14\"); whole numbers from 10^(d-1) up."
+function sig(x, d = 3)
+    isfinite(x) || return "–"
+    r = round(x; sigdigits = d)
+    return abs(r) >= 10.0^(d - 1) ? string(round(Int, x)) : string(r)
+end
+
+"""
+Figure title (bold, row 1) and subtitle in secondary ink (row 2); the panels
+of a figure that calls this start at row 3.
+"""
+function titles!(fig, title, subtitle; cols = :)
+    width = fig.scene.viewport[].widths[1] - 80  # usable text width [px]
+    Label(fig[1, cols], wrap_text(title, width / 10.5); fontsize = 18, font = :bold,
+          halign = :left, justification = :left, tellwidth = false)
+    Label(fig[2, cols], wrap_text(subtitle, width / 7.0); fontsize = 13, color = INK2,
+          halign = :left, justification = :left, tellwidth = false)
+end
+
+"""
+Greedy word wrap of each line of `s` to at most `n` characters (an estimate from the
+font size: text is never measured). LaTeX strings and Observables pass unchanged.
+"""
+wrap_text(s, n) = s
+function wrap_text(s::String, n)
+    lines = String[]
+    for line in split(s, '\n')
+        current = ""
+        for word in split(line, ' ')
+            if !isempty(current) && length(current) + 1 + length(word) > n
+                push!(lines, current)
+                current = String(word)
+            else
+                current = isempty(current) ? String(word) : current * " " * word
+            end
+        end
+        push!(lines, current)
+    end
+    return join(lines, '\n')
+end
+
+"""
+Log-axis ticks between `lo` and `hi`: 1, 2, 5 × 10^k when the range spans less than
+three decades, powers of ten otherwise; labelled as decimals near 1, as 10^k far away.
+"""
+function log_ticks(lo, hi)
+    kmin, kmax = floor(Int, log10(lo)), ceil(Int, log10(hi))
+    mantissas = kmax - kmin <= 3 ? (1, 2, 5) : (1,)
+    values = [m * exp10(k) for k in kmin:kmax for m in mantissas if lo <= m * exp10(k) <= hi]
+    label(v) = begin
+        k = floor(Int, log10(v) + 1e-9)
+        m = round(Int, v / exp10(k))
+        k >= 0 && -3 <= k <= 3 ? LaTeXString(string(round(Int, v))) :
+        -3 <= k <= 3 ? LaTeXString(string(round(v; sigdigits = 1))) :
+            (m == 1 ? latexstring("10^{$k}") : latexstring("$m \\times 10^{$k}"))
+    end
+    return (values, label.(values))
+end
+
+# The result figures (task 9): each family in its own file, all reading results/ data
+# handed over by figures/make_figures.py.
+for file in ("benchmark_figures.jl", "validation_figures.jl", "wake_figures.jl",
+             "ibm_figures.jl", "comparison_figures.jl", "case_figures.jl")
+    include(joinpath(@__DIR__, file))
 end

@@ -11,14 +11,23 @@ which takes several minutes. It uses the ``julia`` on PATH when there is one.
 
 Usage::
 
-    uv run --group figures python figures/make_figures.py              # all figures
+    uv run --group figures python figures/make_figures.py              # the original figures
     uv run --group figures python figures/make_figures.py cylinder     # one figure
     uv run --group figures python figures/make_figures.py --refresh    # re-run the GPU fields
+    uv run --group figures python figures/make_figures.py results      # every results/ family
+    uv run --group figures python figures/make_figures.py benchmarks wake
+
+The results/ families (benchmarks, validation, wake, ibm, precision,
+collision, cases; see ``result_figures.py``) only read stored data under
+``results/`` and write next to it, in ``results/<family>/**/figures/``.
+``--results <dir>`` points them at another tree with the same layout, e.g.
+the synthetic one from ``figures/synthetic_fixtures.py``.
 
 The convergence figures plot errors measured with the validation cases on
 2026-10-27 (RTX 3050); the commands that reproduce each table are given next
-to it. The flow fields are computed here and cached in
-``outputs/figures/data/``.
+to it. The flow fields of the cylinder, sphere and social figures are read
+from ``outputs/figures/data/``; they are computed on the GPU only with
+``--refresh`` (a missing cache is an error, never a silent simulation).
 """
 
 from __future__ import annotations
@@ -33,10 +42,14 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs" / "figures"
+RESULTS = ROOT / "results"
 DATA = OUT / "data"
 JULIA_PACKAGES = {
     "CairoMakie": "13f3f980-e62b-5c42-98c6-ff1f3baf88f0",
     "LaTeXStrings": "b964fa9f-0449-5b57-a5c2-d3ea65f4040f",
+    # 3D renders (family wake3d): GPU rasteriser and marching cubes.
+    "GLMakie": "e9467ef8-e4e7-5192-8a1a-b1aee30e663a",
+    "Meshing": "e6723b4c-ebff-59f1-b4b7-d97aa5274f73",
 }
 
 # ---------------------------------------------------------------- measured tables
@@ -80,11 +93,26 @@ DUCT = ([8, 16, 32, 64], [4.008e-3, 8.758e-4, 2.093e-4, 5.164e-5])
 
 # ---------------------------------------------------------------- flow fields (GPU, cached)
 
+LEGACY_2D2_U_MAX = 0.05
+"""Lattice u_max of the cached 2D-2 fields (cylinder figure, social loop). The case's
+default became 0.025 on 2026-12-17; passing 0.05 keeps a --refresh identical to the
+cached data these figures were drawn from."""
+
 
 def cached(name: str, compute, refresh: bool) -> dict:
+    """The cached flow field ``name``; recomputed on the GPU only with ``--refresh``.
+
+    Figures never simulate on their own: a missing cache is an error that says
+    how to rebuild it, not a silent GPU run.
+    """
     path = DATA / f"{name}.npz"
     if path.exists() and not refresh:
         return dict(np.load(path))
+    if not refresh:
+        raise SystemExit(
+            f"{path} is missing. The figures do not simulate on their own; rerun with "
+            "--refresh to recompute this flow field on the GPU (several minutes)."
+        )
     DATA.mkdir(parents=True, exist_ok=True)
     data = compute()
     np.savez_compressed(path, **data)
@@ -97,7 +125,7 @@ def cylinder_fields() -> dict:
     from lbm.cases.cylinder_benchmark import DIAMETER, Observer, build
     from lbm.diagnostics import vorticity
 
-    g = build("2D-2", 40, dtype="float32")
+    g = build("2D-2", 40, u_max=LEGACY_2D2_U_MAX, dtype="float32")
     solver = make_solver(g.params, backend="cuda-aa")
     g.start(solver)
     observe = Observer(g)
@@ -188,7 +216,7 @@ def wake_frames() -> dict:
     from lbm.cases.cylinder_benchmark import DIAMETER, Observer, build, lift_period
     from lbm.diagnostics import vorticity
 
-    g = build("2D-2", 80, dtype="float32")
+    g = build("2D-2", 80, u_max=LEGACY_2D2_U_MAX, dtype="float32")
     solver = make_solver(g.params, backend="cuda-aa")
     g.start(solver)
     observe = Observer(g)
@@ -249,78 +277,155 @@ def as_vectors(table: dict) -> dict:
     return {name: (np.asarray(r, float), np.asarray(e, float)) for name, (r, e) in table.items()}
 
 
-def main(argv=None) -> None:
-    figures = ("curved", "compressibility", "d3q19", "cylinder", "sphere")
+LEGACY = ("curved", "compressibility", "d3q19", "cylinder", "sphere")
+"""Figures from the measured tables above and the cached GPU fields (default set)."""
+
+
+def draw_legacy(jl, name: str, refresh: bool) -> None:
+    """One of the original figures (``LEGACY`` or ``social``) into outputs/."""
+    stem = lambda name: str(OUT / name)  # noqa: E731
+    if name == "curved":
+        out = jl.curved_wall_convergence(
+            stem("curved_wall_convergence"),
+            as_vectors(CYLINDER_ARRAY),
+            as_vectors(PIPE),
+            as_vectors(SPHERE_ARRAY),
+        )
+    elif name == "compressibility":
+        u, cd = (np.asarray(v, float) for v in COMPRESSIBILITY)
+        out = jl.compressibility(stem("cylinder_compressibility"), u, cd, 5.57, 5.59)
+    elif name == "d3q19":
+        out = jl.d3q19_validation(
+            stem("d3q19_validation"), *(np.asarray(v, float) for v in (*ABC, *DUCT))
+        )
+    elif name == "cylinder":
+        d = cached("cylinder_2d2_N40", cylinder_fields, refresh)
+        out = jl.cylinder_wake(
+            stem("cylinder_2d2_wake"),
+            d["x"],
+            d["y"],
+            np.ascontiguousarray(d["omega"].T),
+            d["t"],
+            d["cd"],
+            d["cl"],
+            (3.22, 3.24),
+            0.99,
+        )
+    elif name == "social":
+        draw_social(jl, refresh)
+        return
+    else:
+        d = cached("sphere_re100_N16", sphere_fields, refresh)
+        out = jl.sphere_wake(
+            stem("sphere_re100_wake"),
+            d["x"],
+            d["y"],
+            np.ascontiguousarray(d["speed"].T),
+            np.ascontiguousarray(d["ux"].T),
+        )
+    print(f"wrote {out}.png and {out}.pdf", flush=True)
+
+
+def draw_social(jl, refresh: bool) -> None:
+    from lbm.cases.cylinder_benchmark import CENTRE, DIAMETER
+
+    d = cached("wake_loop_2d2_N80", wake_frames, refresh)
+    SOCIAL.mkdir(parents=True, exist_ok=True)
+    stats = {
+        "mlups": HEADLINE_MLUPS,
+        "bandwidth": HEADLINE_BANDWIDTH,
+        "strouhal": float(d["strouhal"]),
+        "grid": tuple(int(v) for v in d["grid"]),
+        "cylinder": (*CENTRE, DIAMETER / 2),  # same x, y coordinates as the map [m]
+    }
+    # Julia indexes each frame as omega[k, x, y].
+    omega = np.ascontiguousarray(d["omega"].transpose(0, 2, 1))
+    out = jl.social_figures(str(SOCIAL / "wake"), d["x"], d["y"], omega, stats)
+    print(f"wrote {out}_hero.png and {out}_loop.mp4", flush=True)
+
+
+def draw_results(
+    jl, family: str, root: Path, animate: bool, wake_reynolds=None, wake_runs=None
+) -> None:
+    """A figure family read from ``root`` (results/), never re-simulated."""
+    from result_figures import FAMILIES
+
+    print(f"{family}:", flush=True)
+    draw = FAMILIES[family]
+    if family == "wake":
+        stems = draw(jl, root, animate, wake_reynolds, wake_runs)
+    elif family in ("ibm", "wake3d"):
+        stems = draw(jl, root, animate)
+    else:
+        stems = draw(jl, root)
+    for out in stems:
+        print(f"  wrote {out}.*", flush=True)
+
+
+def _parser() -> argparse.ArgumentParser:
+    from result_figures import FAMILIES
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "which",
         nargs="*",
         metavar="FIGURE",
-        help=f"any of {figures} or 'social' (hero PNG + MP4 loop); default all but social",
+        help=f"any of {LEGACY}, 'social' (hero PNG + MP4 loop), the results/ families "
+        f"{tuple(FAMILIES)} or 'results' (all families); default: {LEGACY}",
     )
-    parser.add_argument("--refresh", action="store_true", help="recompute cached flow fields")
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="recompute the cached GPU flow fields (the only way a figure ever simulates)",
+    )
+    parser.add_argument(
+        "--results",
+        type=Path,
+        default=RESULTS,
+        help="results tree the families read (default: results/; a synthetic tree for checks)",
+    )
+    parser.add_argument("--no-animations", action="store_true", help="skip MP4 / GIF output")
+    parser.add_argument(
+        "--wake-reynolds",
+        type=float,
+        nargs="+",
+        default=None,
+        help="draw the sphere-wake figures of these Reynolds numbers only",
+    )
+    parser.add_argument(
+        "--wake-run",
+        nargs="+",
+        default=None,
+        metavar="RECORD",
+        help="draw only these runs' own sphere-wake figures (record stems, e.g. "
+        "sphere_wake-20261217T090836Z); runs with D >= 32 get one anyway",
+    )
+    return parser
+
+
+def main(argv=None) -> None:
+    from result_figures import FAMILIES
+
+    parser = _parser()
     args = parser.parse_args(argv)
-    unknown = set(args.which) - {*figures, "social"}
+    names = [*FAMILIES] if args.which == ["results"] else args.which or list(LEGACY)
+    unknown = set(names) - {*LEGACY, "social", *FAMILIES}
     if unknown:
-        parser.error(f"unknown figure(s) {sorted(unknown)}; choose from {(*figures, 'social')}")
+        parser.error(f"unknown figure(s) {sorted(unknown)}; see --help")
     OUT.mkdir(parents=True, exist_ok=True)
     jl = julia()
-    stem = lambda name: str(OUT / name)  # noqa: E731
-    for name in args.which or figures:
-        if name == "curved":
-            out = jl.curved_wall_convergence(
-                stem("curved_wall_convergence"),
-                as_vectors(CYLINDER_ARRAY),
-                as_vectors(PIPE),
-                as_vectors(SPHERE_ARRAY),
+    for name in names:
+        if name in FAMILIES:
+            draw_results(
+                jl,
+                name,
+                args.results.resolve(),
+                not args.no_animations,
+                args.wake_reynolds,
+                args.wake_run,
             )
-        elif name == "compressibility":
-            u, cd = (np.asarray(v, float) for v in COMPRESSIBILITY)
-            out = jl.compressibility(stem("cylinder_compressibility"), u, cd, 5.57, 5.59)
-        elif name == "d3q19":
-            out = jl.d3q19_validation(
-                stem("d3q19_validation"), *(np.asarray(v, float) for v in (*ABC, *DUCT))
-            )
-        elif name == "cylinder":
-            d = cached("cylinder_2d2_N40", cylinder_fields, args.refresh)
-            out = jl.cylinder_wake(
-                stem("cylinder_2d2_wake"),
-                d["x"],
-                d["y"],
-                np.ascontiguousarray(d["omega"].T),
-                d["t"],
-                d["cd"],
-                d["cl"],
-                (3.22, 3.24),
-                0.99,
-            )
-        elif name == "social":
-            from lbm.cases.cylinder_benchmark import CENTRE, DIAMETER
-
-            d = cached("wake_loop_2d2_N80", wake_frames, args.refresh)
-            SOCIAL.mkdir(parents=True, exist_ok=True)
-            stats = {
-                "mlups": HEADLINE_MLUPS,
-                "bandwidth": HEADLINE_BANDWIDTH,
-                "strouhal": float(d["strouhal"]),
-                "grid": tuple(int(v) for v in d["grid"]),
-                "cylinder": (*CENTRE, DIAMETER / 2),  # same x, y coordinates as the map [m]
-            }
-            # Julia indexes each frame as omega[k, x, y].
-            omega = np.ascontiguousarray(d["omega"].transpose(0, 2, 1))
-            out = jl.social_figures(str(SOCIAL / "wake"), d["x"], d["y"], omega, stats)
-            print(f"wrote {out}_hero.png and {out}_loop.mp4", flush=True)
-            continue
         else:
-            d = cached("sphere_re100_N16", sphere_fields, args.refresh)
-            out = jl.sphere_wake(
-                stem("sphere_re100_wake"),
-                d["x"],
-                d["y"],
-                np.ascontiguousarray(d["speed"].T),
-                np.ascontiguousarray(d["ux"].T),
-            )
-        print(f"wrote {out}.png and {out}.pdf", flush=True)
+            draw_legacy(jl, name, args.refresh)
 
 
 if __name__ == "__main__":

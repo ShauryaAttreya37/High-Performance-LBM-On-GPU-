@@ -122,24 +122,22 @@ def run_poiseuille(
     )
 
 
-def _plot(results: dict[str, PoiseuilleResult], path) -> None:
-    import matplotlib
+def write_figure_data(results: dict[tuple[str, float], PoiseuilleResult], path) -> None:
+    """Save the profiles (npz) of every (collision, tau) run for the Makie figure.
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, (ax_profile, ax_error) = plt.subplots(1, 2, figsize=(10, 4))
-    first = next(iter(results.values()))
-    ax_profile.plot(first.u_exact / first.u_exact.max(), first.y, "k-", label="exact")
-    for label, r in results.items():
-        ax_profile.plot(r.u / r.u_exact.max(), r.y, "o", ms=4, label=label)
-        ax_error.semilogy(r.y, np.abs(r.u - r.u_exact) / r.u_exact.max() + 1e-17, label=label)
-    ax_profile.set(xlabel="u / u_max", ylabel="y (lattice units)", title="Velocity profile")
-    ax_error.set(xlabel="y", ylabel="|u - u_exact| / u_max", title="Pointwise error")
-    ax_profile.legend()
-    ax_error.legend()
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    Keys: ``collision`` (k,) and ``tau`` (k,) per run; ``y`` (H,) distance from
+    the lower wall; ``u`` and ``u_exact`` (k, H) in lattice units; ``l2_error`` (k,).
+    """
+    runs = list(results.items())
+    np.savez(
+        path,
+        collision=np.array([collision for (collision, _), _ in runs]),
+        tau=np.array([tau for (_, tau), _ in runs]),
+        y=runs[0][1].y,
+        u=np.stack([r.u for _, r in runs]),
+        u_exact=np.stack([r.u_exact for _, r in runs]),
+        l2_error=np.array([r.l2_error for _, r in runs]),
+    )
 
 
 def main(argv=None) -> None:
@@ -156,13 +154,13 @@ def main(argv=None) -> None:
         errors = []
         for collision in ("bgk", "trt"):
             r = run_poiseuille(args.height, tau, collision, args.backend, args.dtype)
-            results[f"{collision.upper()} tau={tau}"] = r
+            results[(collision, tau)] = r
             errors.append(r.l2_error)
         print(f"{tau:8.3f} {errors[0]:14.3e} {errors[1]:14.3e}")
     if args.plot:
-        path = output_path("poiseuille.png")
-        _plot(results, path)
-        print(f"figure written to {path}")
+        path = output_path("poiseuille.npz")
+        write_figure_data(results, path)
+        print(f"figure data written to {path}")
 
 
 if __name__ == "__main__":

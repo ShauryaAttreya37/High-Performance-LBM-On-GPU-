@@ -47,6 +47,7 @@ import numpy as np
 
 from lbm.geometry import WallLinks, neighbour_index
 from lbm.lattice import VelocitySet
+from lbm.storage import decode
 
 LAYOUTS = ("reference", "pull", "aa_odd", "aa_even")
 
@@ -266,7 +267,14 @@ def compile_rules(
     )
 
 
-def evaluate_affine(compiled, flat_populations, xp=np):
-    """Values of compiled expressions (device arrays in ``compiled``) on a flat buffer."""
+def evaluate_affine(compiled, flat_populations, xp=np, storage: str | None = None):
+    """Values of compiled expressions (device arrays in ``compiled``) on a flat buffer.
+
+    ``storage`` names the 16-bit format of ``flat_populations`` when the buffer
+    holds codes (``lbm.storage``) rather than values; only the gathered
+    populations are decoded, not the whole buffer.
+    """
     gathered = flat_populations[compiled.slots]
+    if storage is not None:
+        gathered = decode(gathered, storage, xp)
     return compiled.constant + (compiled.coeff * gathered).sum(axis=1)

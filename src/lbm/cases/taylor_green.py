@@ -119,21 +119,25 @@ def convergence_order(results: list[TaylorGreenResult]) -> list[float]:
     ]
 
 
-def _plot(results: list[TaylorGreenResult], path) -> None:
-    import matplotlib
+def write_figure_data(
+    results: list[TaylorGreenResult], path, tau: float, collision: str, backend: str
+) -> None:
+    """Save the convergence data (npz) drawn by ``figures/make_figures.py cases``.
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    n = np.array([r.n for r in results], dtype=float)
-    err = np.array([r.l2_error for r in results])
-    fig, ax = plt.subplots(figsize=(5, 4))
-    ax.loglog(n, err, "o-", label="LBM")
-    ax.loglog(n, err[0] * (n[0] / n) ** 2, "k--", label="slope -2")
-    ax.set(xlabel="N", ylabel="relative L2 velocity error", title="Taylor-Green convergence")
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    Keys: ``n``, ``steps``, ``l2_error``, ``decay_rate``, ``exact_decay_rate``
+    (one entry per grid), and the scalars ``tau``, ``collision``, ``backend``.
+    """
+    np.savez(
+        path,
+        n=np.array([r.n for r in results]),
+        steps=np.array([r.steps for r in results]),
+        l2_error=np.array([r.l2_error for r in results]),
+        decay_rate=np.array([r.decay_rate for r in results]),
+        exact_decay_rate=np.array([r.exact_decay_rate for r in results]),
+        tau=tau,
+        collision=collision,
+        backend=backend,
+    )
 
 
 def main(argv=None) -> None:
@@ -152,9 +156,9 @@ def main(argv=None) -> None:
     for r, order in zip(results, orders, strict=True):
         print(f"{r.n:6d} {r.steps:8d} {r.l2_error:12.3e} {order:7.2f} {r.decay_rate_error:17.3e}")
     if args.plot:
-        path = output_path("taylor_green_convergence.png")
-        _plot(results, path)
-        print(f"figure written to {path}")
+        path = output_path("taylor_green_convergence.npz")
+        write_figure_data(results, path, args.tau, args.collision, args.backend)
+        print(f"figure data written to {path}")
 
 
 if __name__ == "__main__":

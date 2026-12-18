@@ -1,4 +1,4 @@
-"""D2Q9 lattice Boltzmann solver with a NumPy reference and hand-written CUDA kernels.
+"""D2Q9 lattice Boltzmann solver with a NumPy reference and custom CUDA kernels.
 
 Typical use::
 

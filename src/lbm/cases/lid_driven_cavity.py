@@ -133,35 +133,29 @@ def run_cavity(
     )
 
 
-def _plot(result: CavityResult, path) -> None:
-    import matplotlib
+def write_figure_data(result: CavityResult, path) -> None:
+    """Save the centrelines, vorticity and Ghia's table (npz) for the Makie figure.
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
+    Keys: ``reynolds``, ``n``, ``steps``; centrelines ``y``, ``u`` (u / U on
+    x = 0.5) and ``x``, ``v`` (v / U on y = 0.5); ``vorticity`` (n, n) in U / L,
+    rows along y; Ghia et al. (1982): ``ghia_y``, ``ghia_u``, ``ghia_x``, ``ghia_v``.
+    """
     ref = ghia_centerlines(result.reynolds)
-    fig, (ax_u, ax_v, ax_w) = plt.subplots(1, 3, figsize=(14, 4.2))
-    ax_u.plot(result.u, result.y, "-", label=f"LBM n={result.n}")
-    ax_u.plot(ref.u, ref.y, "ko", ms=4, label="Ghia et al. 1982")
-    ax_u.set(xlabel="u / U", ylabel="y", title=f"u on x = 0.5, Re = {result.reynolds}")
-    ax_v.plot(result.x, result.v, "-", label=f"LBM n={result.n}")
-    ax_v.plot(ref.x, ref.v, "ko", ms=4, label="Ghia et al. 1982")
-    ax_v.set(xlabel="x", ylabel="v / U", title=f"v on y = 0.5, Re = {result.reynolds}")
-    limit = np.percentile(np.abs(result.vorticity), 98)
-    image = ax_w.imshow(
-        result.vorticity,
-        origin="lower",
-        extent=(0, 1, 0, 1),
-        cmap="RdBu_r",
-        vmin=-limit,
-        vmax=limit,
+    np.savez(
+        path,
+        reynolds=result.reynolds,
+        n=result.n,
+        steps=result.steps,
+        y=result.y,
+        u=result.u,
+        x=result.x,
+        v=result.v,
+        vorticity=result.vorticity,
+        ghia_y=np.asarray(ref.y),
+        ghia_u=np.asarray(ref.u),
+        ghia_x=np.asarray(ref.x),
+        ghia_v=np.asarray(ref.v),
     )
-    ax_w.set(title="vorticity (U / L)", xlabel="x", ylabel="y")
-    fig.colorbar(image, ax=ax_w)
-    ax_u.legend()
-    ax_v.legend()
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
 
 
 def main(argv=None) -> None:
@@ -181,9 +175,9 @@ def main(argv=None) -> None:
     print(f"max |u - u_Ghia| = {np.abs(u_error).max():.4f} U")
     print(f"max |v - v_Ghia| = {np.abs(v_error).max():.4f} U")
     if args.plot:
-        path = output_path(f"cavity_re{args.re}_n{args.n}.png")
-        _plot(result, path)
-        print(f"figure written to {path}")
+        path = output_path(f"cavity_re{args.re}_n{args.n}.npz")
+        write_figure_data(result, path)
+        print(f"figure data written to {path}")
 
 
 if __name__ == "__main__":
