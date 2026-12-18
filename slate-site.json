@@ -39,7 +39,7 @@
       "outputs": "all",
       "override": false,
       "renderer": "",
-      "slate": "1.11.1",
+      "slate": "2.5.0",
       "source": true,
       "theme": "dark",
       "width": 900
