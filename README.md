@@ -8,10 +8,6 @@ kernels compiled at runtime and driven from Python through CuPy. One kernel
 source serves both dimensions. No CFD frameworks, no wrappers around existing
 solvers.
 
-Built by Shaurya Attreya directing Claude Code. Shaurya set the goals, scope and
-main technical choices; Claude (Anthropic's AI) wrote the code, ran the validation
-and wrote the documentation.
-
 The long-term goal is drag prediction around arbitrary bodies with an
 immersed boundary method, validated against wind-tunnel data for
 10² ≤ Re ≤ 10⁵. This repository is being built in stages; **stage 1 (the

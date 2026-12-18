@@ -25,6 +25,20 @@ from lbm.solver import SimulationDiverged
 TINY = dict(diameter=6, length_d=8.0, width_d=4.0, upstream_d=3.0, backend="numpy")
 
 
+def record_paths(directory):
+    """The run records in ``directory``, without the ``*-volume.json`` snapshot headers.
+
+    A run with volume snapshots writes both kinds of JSON file, and the order of
+    a bare ``glob("*.json")`` depends on the file system.
+    """
+    return sorted(p for p in directory.glob("*.json") if not p.name.endswith("-volume.json"))
+
+
+def only_record(directory):
+    (path,) = record_paths(directory)
+    return read_record(path)
+
+
 def test_sphere_wake_smoke(tmp_path):
     u = 0.05
     config = SphereWakeConfig(
@@ -37,7 +51,7 @@ def test_sphere_wake_smoke(tmp_path):
     assert result.cd_mean > 0
     assert result.time[-1] == pytest.approx(200 * u / 6)
     histories = [p for p in tmp_path.glob("*.npz") if not p.name.endswith("-slices.npz")]
-    records = list(tmp_path.glob("*.json"))
+    records = record_paths(tmp_path)
     assert len(histories) == 1 and len(records) == 1
     with np.load(histories[0]) as history:
         np.testing.assert_array_equal(history["cd"], result.cd)
@@ -61,7 +75,7 @@ def test_sphere_wake_writes_partial_record_on_divergence(tmp_path):
         )  # fmt: skip
         with pytest.raises(SimulationDiverged):
             run_sphere_wake(config, tmp_path)
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     assert record.results["status"] == "diverged"
     assert 0 < record.steps < 2000
     assert record.results["diverged_at_step"] > 0
@@ -75,7 +89,7 @@ def test_a_rerun_keeps_the_earlier_runs_files(tmp_path, monkeypatch):
     config = SphereWakeConfig(reynolds=30.0, convective_times=100 * 0.05 / 6, **TINY)
     run_sphere_wake(config, tmp_path)
     run_sphere_wake(config, tmp_path)
-    records = [read_record(p) for p in tmp_path.glob("*.json")]
+    records = [read_record(p) for p in record_paths(tmp_path)]
     histories = {r.results["history"] for r in records}
     assert len(records) == 2 and len(histories) == 2
     assert all((tmp_path / name).exists() for name in histories)
@@ -97,7 +111,7 @@ def test_interrupted_run_writes_a_partial_record(tmp_path, monkeypatch):
     config = SphereWakeConfig(reynolds=30.0, convective_times=2000 * 0.05 / 6, **TINY)
     with pytest.raises(KeyboardInterrupt):
         run_sphere_wake(config, tmp_path)
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     assert record.results["status"] == "interrupted"
     assert record.results["interrupted_at_step"] == 100
     assert record.results["strouhal"] is None
@@ -120,7 +134,7 @@ def test_sigterm_ends_a_cli_run_with_a_partial_record(tmp_path):
     process.send_signal(signal.SIGTERM)
     _, stderr = process.communicate(timeout=60)
     assert process.returncode == 130, stderr.decode()
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     assert record.results["status"] == "interrupted"
     with np.load(tmp_path / record.results["history"]) as history:
         assert len(history["cd"]) > 0 and np.isfinite(history["cd"]).all()
@@ -132,7 +146,7 @@ def test_slice_resolution_is_configurable_and_recorded(tmp_path):
         reynolds=30.0, u_inlet=u, convective_times=240 * u / 6, slice_nodes_per_d=3, **TINY
     )
     run_sphere_wake(config, tmp_path)
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     assert record.results["slice_stride"] == 2 and not record.results["slice_stride_capped"]
     with np.load(tmp_path / record.results["slices"]) as s:
         assert s["xz_ux"].shape == (4, 12, 25)
@@ -144,7 +158,7 @@ def test_full_resolution_slices_are_capped_to_the_size_budget(tmp_path, monkeypa
     u = 0.05
     config = SphereWakeConfig(reynolds=30.0, u_inlet=u, convective_times=240 * u / 6, **TINY)
     run_sphere_wake(config, tmp_path)
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     assert record.results["slice_stride"] > 1 and record.results["slice_stride_capped"]
 
 
@@ -155,7 +169,7 @@ def test_volume_snapshots_hold_q_vorticity_and_speed(tmp_path):
         volume_stride=2, **TINY,
     )  # fmt: skip
     run_sphere_wake(config, tmp_path)
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     header = json.loads((tmp_path / record.results["volume_header"]).read_text())
     files = record.results["volume_files"]
     assert len(files) == 3 and files == header["files"]
@@ -201,7 +215,7 @@ def test_volume_every_start_crop_and_fields(tmp_path):
         **TINY,
     )  # fmt: skip
     run_sphere_wake(config, tmp_path)
-    record = read_record(next(tmp_path.glob("*.json")))
+    record = only_record(tmp_path)
     header = json.loads((tmp_path / record.results["volume_header"]).read_text())
     assert header["time"] == pytest.approx([1.0, 1.25, 1.5, 1.75, 2.0])
     assert header["shape"] == [6, 6, 10]  # x nodes 16..25, y and z 9..14
