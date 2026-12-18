@@ -1,0 +1,13 @@
+case,metric,storage,value
+"Poiseuille H = 8, H²/ν = 384",relative L2 error vs analytic,float32,2.19992e-06
+"Poiseuille H = 8, H²/ν = 384",relative L2 error vs analytic,float16s,0.00542124
+"Poiseuille H = 8, H²/ν = 384",relative L2 error vs analytic,float16c,0.00386283
+"Poiseuille H = 16, H²/ν = 2560",relative L2 error vs analytic,float32,1.68617e-05
+"Poiseuille H = 16, H²/ν = 2560",relative L2 error vs analytic,float16s,0.0346751
+"Poiseuille H = 16, H²/ν = 2560",relative L2 error vs analytic,float16c,0.020059
+Taylor–Green N = 64,|ν_fit/ν − 1| from energy decay,float32,0.00097022
+Taylor–Green N = 64,|ν_fit/ν − 1| from energy decay,float16s,0.000463062
+Taylor–Green N = 64,|ν_fit/ν − 1| from energy decay,float16c,0.00112093
+"Lid-driven cavity Re = 100, N = 64",max |u − Ghia| on centrelines / U,float32,0.00535893
+"Lid-driven cavity Re = 100, N = 64",max |u − Ghia| on centrelines / U,float16s,0.00560505
+"Lid-driven cavity Re = 100, N = 64",max |u − Ghia| on centrelines / U,float16c,0.00507582

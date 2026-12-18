@@ -1,0 +1,66 @@
+{
+  "backend": "cuda-aa",
+  "case": "schaefer_turek_2d2_n80",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T05:19:50Z"
+  },
+  "mlups": null,
+  "params": {
+    "collision": "trt",
+    "d": 2,
+    "dtype": "float32",
+    "force": [
+      0.0,
+      0.0
+    ],
+    "lattice": "D2Q9",
+    "magic": 0.1875,
+    "shape": [
+      330,
+      1763
+    ],
+    "storage": null,
+    "tau": 0.54,
+    "viscosity": 0.013333333333333345
+  },
+  "results": {
+    "inside_interval": {
+      "cd": true,
+      "cl": true,
+      "st": true
+    },
+    "intervals": {
+      "cd": [
+        3.22,
+        3.24
+      ],
+      "cl": [
+        0.99,
+        1.01
+      ],
+      "st": [
+        0.295,
+        0.305
+      ]
+    },
+    "measured": {
+      "cd": 3.237845040857792,
+      "cl": 0.9916317835450172,
+      "st": 0.301855313471489
+    },
+    "method": "bouzidi",
+    "n": 80,
+    "test": "2D-2",
+    "u_max": 0.025
+  },
+  "steps": 720000,
+  "wall_seconds": 247.73183503600012
+}

@@ -1,0 +1,46 @@
+case,metric,model,value
+"3D Taylor–Green Re = 1600, N = 32",steps run before divergence (horizon 1018),bgk,406
+"3D Taylor–Green Re = 1600, N = 32",steps run before divergence (horizon 1018),trt,284
+"3D Taylor–Green Re = 1600, N = 32",steps run before divergence (horizon 1018),regularized,1018
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 5,bgk,0.93912
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 5,trt,1.02725
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 5,regularized,0.900977
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 10,bgk,nan
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 10,trt,nan
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 10,regularized,0.494152
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 20,bgk,nan
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 20,trt,nan
+"3D Taylor–Green Re = 1600, N = 32",E/E0 at t_c = 20,regularized,0.27749
+"3D Taylor–Green Re = 1600, N = 32",max |u|/U before end or divergence,bgk,1.3898
+"3D Taylor–Green Re = 1600, N = 32",max |u|/U before end or divergence,trt,1.69337
+"3D Taylor–Green Re = 1600, N = 32",max |u|/U before end or divergence,regularized,0.98567
+"3D Taylor–Green Re = 1600, N = 64",steps run before divergence (horizon 2038),bgk,864
+"3D Taylor–Green Re = 1600, N = 64",steps run before divergence (horizon 2038),trt,520
+"3D Taylor–Green Re = 1600, N = 64",steps run before divergence (horizon 2038),regularized,2038
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 5,bgk,0.944959
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 5,trt,2.18572
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 5,regularized,0.93739
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 10,bgk,nan
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 10,trt,nan
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 10,regularized,0.567274
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 20,bgk,nan
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 20,trt,nan
+"3D Taylor–Green Re = 1600, N = 64",E/E0 at t_c = 20,regularized,0.150074
+"3D Taylor–Green Re = 1600, N = 64",max |u|/U before end or divergence,bgk,1.56254
+"3D Taylor–Green Re = 1600, N = 64",max |u|/U before end or divergence,trt,11.1978
+"3D Taylor–Green Re = 1600, N = 64",max |u|/U before end or divergence,regularized,1.14806
+"2D Taylor–Green Re = 100, N = 32 (τ = 0.5076)",|ν_fit/ν − 1| from energy decay,bgk,0.00557218
+"2D Taylor–Green Re = 100, N = 32 (τ = 0.5076)",|ν_fit/ν − 1| from energy decay,trt,0.0198192
+"2D Taylor–Green Re = 100, N = 32 (τ = 0.5076)",|ν_fit/ν − 1| from energy decay,regularized,0.00590237
+"2D Taylor–Green Re = 100, N = 32 (τ = 0.5076)",relative L2 velocity error,bgk,0.00556626
+"2D Taylor–Green Re = 100, N = 32 (τ = 0.5076)",relative L2 velocity error,trt,0.0207728
+"2D Taylor–Green Re = 100, N = 32 (τ = 0.5076)",relative L2 velocity error,regularized,0.00590263
+"2D Taylor–Green Re = 1, N = 32 (τ = 0.8056)",|ν_fit/ν − 1| from energy decay,bgk,0.00509827
+"2D Taylor–Green Re = 1, N = 32 (τ = 0.8056)",|ν_fit/ν − 1| from energy decay,trt,0.00388374
+"2D Taylor–Green Re = 1, N = 32 (τ = 0.8056)",|ν_fit/ν − 1| from energy decay,regularized,0.00433143
+"2D Taylor–Green Re = 1, N = 32 (τ = 0.8056)",relative L2 velocity error,bgk,0.00514091
+"2D Taylor–Green Re = 1, N = 32 (τ = 0.8056)",relative L2 velocity error,trt,0.00393421
+"2D Taylor–Green Re = 1, N = 32 (τ = 0.8056)",relative L2 velocity error,regularized,0.00437862
+"Lid-driven cavity Re = 100, N = 64",max |u − Ghia| on centrelines / U,bgk,0.00612539
+"Lid-driven cavity Re = 100, N = 64",max |u − Ghia| on centrelines / U,trt,0.00543453
+"Lid-driven cavity Re = 100, N = 64",max |u − Ghia| on centrelines / U,regularized,0.0059743

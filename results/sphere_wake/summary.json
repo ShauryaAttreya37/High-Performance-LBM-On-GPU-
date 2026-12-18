@@ -1,0 +1,38 @@
+{
+  "method": "second half of each history; lift projected on its mean direction; St = peak of the detrended, Hann-windowed lift spectrum in St band (0.05, 0.5); amplitudes are half peak-to-peak after a 1 D/U moving average (removes 16-bit acoustic noise); steady if lift r.m.s. < 1e-3",
+  "reference": "Johnson & Patel 1999 via Liska & Colonius 2017 Table 5",
+  "jp_re300": {
+    "cd": 0.656,
+    "cd_amplitude": 0.0035,
+    "cl": 0.069,
+    "cl_amplitude": 0.016,
+    "st": 0.137
+  },
+  "runs": [
+    {
+      "record": "sphere_wake-20261217T090836Z.json",
+      "history": "sphere_wake-Re300-D48-u0.05-trt-float16s-nonreflecting-ramp-20261217T073508Z.npz",
+      "diameter": 48,
+      "u_inlet": 0.05,
+      "storage": "float16s",
+      "width_d": 8.0,
+      "length_d": 16.0,
+      "upstream_d": 4.0,
+      "reynolds": 300.0,
+      "status": "completed",
+      "cd_mean": 0.6850875201746043,
+      "cl_mean": 0.06788796209668282,
+      "cd_amplitude_1du": 0.00644618828456428,
+      "cl_amplitude_1du": 0.029310381397792948,
+      "strouhal": 0.13345797494307293,
+      "regime": "periodic",
+      "mass_drift": 2.8304640806720016e-06,
+      "wall_seconds": 5523.4167042869985,
+      "mlups": 2368.0880375815223,
+      "steps": 115200,
+      "cd_vs_jp": 0.044340731973482095,
+      "st_vs_jp": -0.025854197495818076,
+      "cl_vs_jp": -0.01611649135242288
+    }
+  ]
+}

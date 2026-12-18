@@ -1,0 +1,504 @@
+{
+  "method": "Reads the completed sphere-wake run records under ``results/sphere_wake/`` (the source of truth; nothing is simulated), keeps one set-up (Re 300, TRT, non-reflecting outlet, the standard 16 D x 8 D x 8 D box with the sphere 4 D behind the inlet, one inlet speed and one storage format) and fits",
+  "setup": {
+    "reynolds": 300.0,
+    "width_d": 8.0,
+    "length_d": 16.0,
+    "upstream_d": 4.0,
+    "storage": "float16s",
+    "u_inlet": 0.05,
+    "collision": "trt",
+    "outlet": "nonreflecting"
+  },
+  "p_range": [
+    0.25,
+    8.0
+  ],
+  "grids": [
+    {
+      "diameter": 24,
+      "record": "re300-3d/sphere_wake-20261217T101040Z.json",
+      "timestamp_utc": "2026-12-17T10:10:40Z",
+      "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "convective_times": 200.0,
+      "cd_mean": 0.7247663384672823,
+      "cl_mean": 0.06752597960093201,
+      "strouhal": 0.13134587735103626,
+      "record_strouhal": 0.13134587735109599,
+      "cd_quarter_drift": -0.0011771089060642614
+    },
+    {
+      "diameter": 32,
+      "record": "re300-study/sphere_wake-20261217T094240Z.json",
+      "timestamp_utc": "2026-12-17T09:42:40Z",
+      "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "convective_times": 200.0,
+      "cd_mean": 0.706473091838435,
+      "cl_mean": 0.06792108687579111,
+      "strouhal": 0.12881024113291142,
+      "record_strouhal": 0.12881024113291142,
+      "cd_quarter_drift": -0.00025368888477583784
+    },
+    {
+      "diameter": 48,
+      "record": "re300-3d-d48/sphere_wake-20261217T143442Z.json",
+      "timestamp_utc": "2026-12-17T14:34:42Z",
+      "gpu": "NVIDIA L4",
+      "convective_times": 120.0,
+      "cd_mean": 0.685073219301164,
+      "cl_mean": 0.06789130923060822,
+      "strouhal": 0.13345723670265713,
+      "record_strouhal": 0.13345723670264953,
+      "cd_quarter_drift": -0.0006916691037756051
+    },
+    {
+      "diameter": 64,
+      "record": "re300-d64/sphere_wake-20261217T222821Z.json",
+      "timestamp_utc": "2026-12-17T22:28:21Z",
+      "gpu": "NVIDIA L4",
+      "convective_times": 120.0,
+      "cd_mean": 0.6828152624453431,
+      "cl_mean": 0.06694853641034355,
+      "strouhal": 0.13280187560928602,
+      "record_strouhal": 0.13280187560928602,
+      "cd_quarter_drift": 0.00021103462612903634
+    }
+  ],
+  "duplicates": [
+    {
+      "diameter": 24,
+      "record": "re300-study/sphere_wake-20261217T080331Z.json",
+      "cd_difference": 0.0
+    },
+    {
+      "diameter": 48,
+      "record": "sphere_wake-20261217T090836Z.json",
+      "cd_difference": 1.4300873440231676e-05
+    }
+  ],
+  "cd": {
+    "diameters": [
+      24,
+      32,
+      48,
+      64
+    ],
+    "values": [
+      0.7247663384672823,
+      0.706473091838435,
+      0.685073219301164,
+      0.6828152624453431
+    ],
+    "fits": [
+      {
+        "c_inf": 0.6700731995925435,
+        "a": 9.783136237631803,
+        "p": 1.6289425733160936,
+        "rms": 0.0018884220419168158,
+        "interior": true,
+        "name": "all grids",
+        "grids": [
+          24.0,
+          32.0,
+          48.0,
+          64.0
+        ],
+        "includes_finest": true
+      },
+      {
+        "c_inf": 0.6821736607751614,
+        "a": 1893429.777699781,
+        "p": 5.243100828000857,
+        "rms": 1.9229626863835638e-16,
+        "interior": true,
+        "name": "three finest",
+        "grids": [
+          32.0,
+          48.0,
+          64.0
+        ],
+        "includes_finest": true,
+        "left_out": 24.0,
+        "predicted": 0.7919888713505272,
+        "prediction_error": 0.06722253288324487
+      },
+      {
+        "c_inf": 0.6815899685623171,
+        "a": 4444.353477213063,
+        "p": 3.631735719526053,
+        "rms": 4.1043229949538597e-16,
+        "interior": true,
+        "name": "leave out D = 32",
+        "grids": [
+          24.0,
+          48.0,
+          64.0
+        ],
+        "includes_finest": true,
+        "left_out": 32.0,
+        "predicted": 0.696778005801733,
+        "prediction_error": -0.009695086036701994
+      },
+      {
+        "c_inf": 0.6671509853780135,
+        "a": 3.9198447505155447,
+        "p": 1.327862419562794,
+        "rms": 1.2819751242557092e-16,
+        "interior": true,
+        "name": "leave out D = 48",
+        "grids": [
+          24.0,
+          32.0,
+          64.0
+        ],
+        "includes_finest": true,
+        "left_out": 48.0,
+        "predicted": 0.6901025242288304,
+        "prediction_error": 0.0050293049276664
+      },
+      {
+        "c_inf": 0.5977328559854661,
+        "a": 0.7077930919729961,
+        "p": 0.5404883637600333,
+        "rms": 9.064933036736789e-17,
+        "interior": true,
+        "name": "leave out D = 64",
+        "grids": [
+          24.0,
+          32.0,
+          48.0
+        ],
+        "includes_finest": false,
+        "left_out": 64.0,
+        "predicted": 0.6724959146758587,
+        "prediction_error": -0.0103193477694844
+      }
+    ],
+    "estimate": {
+      "method": "power law (all grids)",
+      "value": 0.6700731995925435,
+      "p": 1.6289425733160936,
+      "band": [
+        0.6671509853780135,
+        0.6821736607751614
+      ],
+      "fits_in_band": [
+        "all grids",
+        "three finest",
+        "leave out D = 32",
+        "leave out D = 48"
+      ],
+      "vs_johnson_patel": 0.021453048159365107,
+      "band_vs_johnson_patel": [
+        0.016998453320142604,
+        0.039898873132867996
+      ]
+    }
+  },
+  "st": {
+    "diameters": [
+      24,
+      32,
+      48,
+      64
+    ],
+    "values": [
+      0.13134587735103626,
+      0.12881024113291142,
+      0.13345723670265713,
+      0.13280187560928602
+    ],
+    "fits": [
+      {
+        "c_inf": 0.14320191474144756,
+        "a": -0.02889197081376592,
+        "p": 0.2500000000000865,
+        "rms": 0.001416117980339851,
+        "interior": false,
+        "name": "all grids",
+        "grids": [
+          24.0,
+          32.0,
+          48.0,
+          64.0
+        ],
+        "includes_finest": true
+      },
+      {
+        "c_inf": 0.1332165519144582,
+        "a": -4828820022.264317,
+        "p": 7.99999999999952,
+        "rms": 0.00033066361063860134,
+        "interior": false,
+        "name": "three finest",
+        "grids": [
+          32.0,
+          48.0,
+          64.0
+        ],
+        "includes_finest": true,
+        "left_out": 24.0,
+        "predicted": 0.08934822359380631,
+        "prediction_error": -0.04199765375722994
+      },
+      {
+        "c_inf": 0.13313281046295056,
+        "a": -196568942.54126945,
+        "p": 7.9999999999777724,
+        "rms": 0.00027011400081854587,
+        "interior": false,
+        "name": "leave out D = 32",
+        "grids": [
+          24.0,
+          48.0,
+          64.0
+        ],
+        "includes_finest": true,
+        "left_out": 32.0,
+        "predicted": 0.13295403205116238,
+        "prediction_error": 0.004143790918250956
+      },
+      {
+        "c_inf": 0.13992485532326893,
+        "a": -0.021876745795796577,
+        "p": 0.250000000000016,
+        "rms": 0.0013844677964427452,
+        "interior": false,
+        "name": "leave out D = 48",
+        "grids": [
+          24.0,
+          32.0,
+          64.0
+        ],
+        "includes_finest": true,
+        "left_out": 48.0,
+        "predicted": 0.1316134892524821,
+        "prediction_error": -0.0018437474501750428
+      },
+      {
+        "c_inf": 0.14516311123717537,
+        "a": -0.03344280497512608,
+        "p": 0.25000000000004874,
+        "rms": 0.0016250167941805785,
+        "interior": false,
+        "name": "leave out D = 64",
+        "grids": [
+          24.0,
+          32.0,
+          48.0
+        ],
+        "includes_finest": false,
+        "left_out": 64.0,
+        "predicted": 0.13333929414727233,
+        "prediction_error": 0.0005374185379863061
+      }
+    ],
+    "estimate": {
+      "method": "plateau: no interior power-law order; mean of the two finest grids",
+      "value": 0.13312955615597158,
+      "p": null,
+      "band": [
+        0.13280187560928602,
+        0.13345723670265713
+      ],
+      "fits_in_band": [],
+      "vs_johnson_patel": -0.028251414919915563,
+      "band_vs_johnson_patel": [
+        -0.03064324372783933,
+        -0.025859586111991795
+      ]
+    }
+  },
+  "cl_finest": {
+    "diameter": 64,
+    "value": 0.06694853641034355,
+    "vs_johnson_patel": -0.029731356371832662
+  },
+  "johnson_patel_1999": {
+    "cd": 0.656,
+    "cl": 0.069,
+    "st": 0.137
+  },
+  "literature": [
+    {
+      "study": "Johnson & Patel 1999, J. Fluid Mech. 378, 19-70 (DNS)",
+      "cd": 0.656,
+      "cl": 0.069,
+      "st": 0.137,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)",
+        "Hou, Deng & Noack 2022, Phys. Fluids, 'Trajectory-optimized cluster-based network model for the sphere wake', Table III (arXiv:2205.05999, read 2026-12-18)",
+        "Hou, Deng & Noack, 'Dynamics-augmented cluster-based network model', Table 3 (arXiv:2310.10311v2, read 2026-12-18)",
+        "Yang, Scovazzi, Krishnamurthy & Ganapathysubramanian 2024, shifted boundary method on octree meshes, Table 2 (arXiv:2411.00272v3, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": "same values in all four tables"
+    },
+    {
+      "study": "Tomboulides & Orszag 2000, J. Fluid Mech. 416, 45-73 (spectral element DNS)",
+      "cd": 0.671,
+      "cl": null,
+      "st": 0.136,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": ""
+    },
+    {
+      "study": "Kim, Kim & Choi 2001, J. Comput. Phys. 171, 132-150 (immersed boundary)",
+      "cd": 0.657,
+      "cl": 0.067,
+      "st": 0.134,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)",
+        "Hou, Deng & Noack 2022, Phys. Fluids, 'Trajectory-optimized cluster-based network model for the sphere wake', Table III (arXiv:2205.05999, read 2026-12-18)",
+        "Hou, Deng & Noack, 'Dynamics-augmented cluster-based network model', Table 3 (arXiv:2310.10311v2, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": "St conflicts between secondary sources: 0.134 in LC17, 0.137 in HDN22/HDN24"
+    },
+    {
+      "study": "Ploumhans et al. 2002, J. Comput. Phys. 178, 427-463 (vortex method, unbounded)",
+      "cd": 0.683,
+      "cl": 0.061,
+      "st": 0.135,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": ""
+    },
+    {
+      "study": "Constantinescu & Squires 2003, Flow Turbul. Combust. 70, 267-298",
+      "cd": 0.655,
+      "cl": 0.065,
+      "st": 0.136,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": ""
+    },
+    {
+      "study": "Giacobello, Ooi & Balachandar 2009, J. Fluid Mech. 621, 103-130",
+      "cd": 0.658,
+      "cl": 0.067,
+      "st": 0.134,
+      "verified_via": [
+        "Hou, Deng & Noack 2022, Phys. Fluids, 'Trajectory-optimized cluster-based network model for the sphere wake', Table III (arXiv:2205.05999, read 2026-12-18)",
+        "Hou, Deng & Noack, 'Dynamics-augmented cluster-based network model', Table 3 (arXiv:2310.10311v2, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": ""
+    },
+    {
+      "study": "Wang & Zhang 2011, J. Comput. Phys. 230, 3479-3499 (immersed boundary)",
+      "cd": 0.68,
+      "cl": 0.071,
+      "st": 0.135,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)",
+        "Yang, Scovazzi, Krishnamurthy & Ganapathysubramanian 2024, shifted boundary method on octree meshes, Table 2 (arXiv:2411.00272v3, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": "LC17 prints C_D as 0.68"
+    },
+    {
+      "study": "Rajamuni, Thompson & Hourigan 2018, J. Fluid Mech. 837, 931-966",
+      "cd": 0.665,
+      "cl": 0.07,
+      "st": 0.137,
+      "verified_via": [
+        "Hou, Deng & Noack 2022, Phys. Fluids, 'Trajectory-optimized cluster-based network model for the sphere wake', Table III (arXiv:2205.05999, read 2026-12-18)",
+        "Hou, Deng & Noack, 'Dynamics-augmented cluster-based network model', Table 3 (arXiv:2310.10311v2, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": true,
+      "note": ""
+    },
+    {
+      "study": "Liska & Colonius 2017, fine grid (B)",
+      "cd": 0.656,
+      "cl": 0.065,
+      "st": 0.134,
+      "verified_via": [
+        "Liska & Colonius 2017, J. Comput. Phys. 331, 257-279, Table 5 (arXiv:1604.01814, read 2026-12-18)"
+      ],
+      "kind": "primary",
+      "reference_set": true,
+      "note": "coarse grid (A): 0.665 / 0.067 / 0.133"
+    },
+    {
+      "study": "Marella et al. 2005, J. Comput. Phys. 210, 1-31 (sharp-interface IB)",
+      "cd": 0.621,
+      "cl": null,
+      "st": 0.133,
+      "verified_via": [
+        "Yang, Scovazzi, Krishnamurthy & Ganapathysubramanian 2024, shifted boundary method on octree meshes, Table 2 (arXiv:2411.00272v3, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": false,
+      "note": "outside the reference set (single later compilation)"
+    },
+    {
+      "study": "Vanella, Rabenold & Balaras 2010, J. Comput. Phys. 229, 6427-6449",
+      "cd": 0.634,
+      "cl": null,
+      "st": 0.132,
+      "verified_via": [
+        "Yang, Scovazzi, Krishnamurthy & Ganapathysubramanian 2024, shifted boundary method on octree meshes, Table 2 (arXiv:2411.00272v3, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": false,
+      "note": "outside the reference set (single later compilation)"
+    },
+    {
+      "study": "Roos & Willmarth 1971, AIAA J. 9, 285-291 (experiment, interpolated to Re 300)",
+      "cd": 0.629,
+      "cl": null,
+      "st": null,
+      "verified_via": [
+        "Yang, Scovazzi, Krishnamurthy & Ganapathysubramanian 2024, shifted boundary method on octree meshes, Table 2 (arXiv:2411.00272v3, read 2026-12-18)"
+      ],
+      "kind": "secondary",
+      "reference_set": false,
+      "note": "experiment; interpolated value"
+    }
+  ],
+  "literature_range": {
+    "cd": [
+      0.655,
+      0.683
+    ],
+    "st": [
+      0.134,
+      0.137
+    ],
+    "cl": [
+      0.061,
+      0.071
+    ]
+  },
+  "inside_literature_range": {
+    "cd": true,
+    "cd_band_overlaps": true,
+    "st": false
+  },
+  "error_budget": {
+    "source": "README 'Sphere wake at Re = 300' and task-4 study (D = 24 unless noted)",
+    "mach_u_0.05_to_0.035": -0.0004,
+    "storage_float16s_vs_float32": -0.001,
+    "outlet_length_16D_to_24D": 0.0,
+    "width_8D_to_12D_or_16D": -0.004,
+    "inlet_distance_4D_to_6D_at_D16_steady": -0.007,
+    "note": "relative changes of C_D; box effects are not applied to C_inf"
+  }
+}

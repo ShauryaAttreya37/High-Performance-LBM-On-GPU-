@@ -1,0 +1,46 @@
+{
+  "backend": "cuda-aa",
+  "case": "collision-cavity-Re100-N64",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T07:02:02Z"
+  },
+  "mlups": null,
+  "params": {
+    "dtype": "float32",
+    "lid_velocity": 0.1,
+    "n": 64,
+    "reynolds": 100
+  },
+  "results": {
+    "case": "Lid-driven cavity Re = 100, N = 64",
+    "csv": "comparison.csv",
+    "details": {
+      "bgk": {
+        "steps": 18560
+      },
+      "regularized": {
+        "steps": 17280
+      },
+      "trt": {
+        "steps": 16000
+      }
+    },
+    "metrics": {
+      "max |u \u2212 Ghia| on centrelines / U": {
+        "bgk": 0.00612538960456821,
+        "regularized": 0.005974304370879868,
+        "trt": 0.0054345270919796684
+      }
+    }
+  },
+  "steps": 18560,
+  "wall_seconds": 0.25717377299952204
+}

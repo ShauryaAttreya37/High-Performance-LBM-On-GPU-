@@ -1,0 +1,55 @@
+{
+  "backend": "cuda-aa",
+  "case": "collision-taylor-green-2d-Re100-N32",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T07:02:02Z"
+  },
+  "mlups": null,
+  "params": {
+    "dtype": "float32",
+    "n": 32,
+    "reynolds": 100.0,
+    "tau": 0.507639437268411,
+    "velocity": 0.05
+  },
+  "results": {
+    "case": "2D Taylor\u2013Green Re = 100, N = 32 (\u03c4 = 0.5076)",
+    "csv": "comparison.csv",
+    "details": {
+      "bgk": {
+        "nu_fit_over_nu_minus_1": 0.005572179571491143,
+        "steps": 5092
+      },
+      "regularized": {
+        "nu_fit_over_nu_minus_1": 0.005902365898031947,
+        "steps": 5092
+      },
+      "trt": {
+        "nu_fit_over_nu_minus_1": 0.01981922230499178,
+        "steps": 5092
+      }
+    },
+    "metrics": {
+      "relative L2 velocity error": {
+        "bgk": 0.005566256905038443,
+        "regularized": 0.005902627689026596,
+        "trt": 0.020772758437842372
+      },
+      "|\u03bd_fit/\u03bd \u2212 1| from energy decay": {
+        "bgk": 0.005572179571491143,
+        "regularized": 0.005902365898031947,
+        "trt": 0.01981922230499178
+      }
+    }
+  },
+  "steps": 5092,
+  "wall_seconds": 0.07936139500088757
+}

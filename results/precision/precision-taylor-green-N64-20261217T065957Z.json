@@ -1,0 +1,72 @@
+{
+  "backend": "cuda-aa",
+  "case": "precision-taylor-green-N64",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T06:59:57Z"
+  },
+  "mlups": null,
+  "params": {
+    "collision": "trt",
+    "d": 2,
+    "dtype": "float32",
+    "force": [
+      0.0,
+      0.0
+    ],
+    "lattice": "D2Q9",
+    "magic": 0.1875,
+    "shape": [
+      64,
+      64
+    ],
+    "storage": null,
+    "storages": [
+      "float32",
+      "float16s",
+      "float16c"
+    ],
+    "tau": 0.8,
+    "tau_profile_x": null,
+    "viscosity": 0.1
+  },
+  "results": {
+    "case": "Taylor\u2013Green N = 64",
+    "csv": "accuracy.csv",
+    "details": {
+      "float16c": {
+        "l2_error": 0.0011329933521867864,
+        "nu_fit_over_nu_minus_1": 0.0011209317155864706,
+        "seconds": 0.006516916000691708,
+        "steps": 518
+      },
+      "float16s": {
+        "l2_error": 0.000546000329239741,
+        "nu_fit_over_nu_minus_1": 0.00046306196649625875,
+        "seconds": 0.005014427999412874,
+        "steps": 518
+      },
+      "float32": {
+        "l2_error": 0.0009758029742339116,
+        "nu_fit_over_nu_minus_1": 0.0009702197297924986,
+        "seconds": 0.005380760998377809,
+        "steps": 518
+      }
+    },
+    "metric": "|\u03bd_fit/\u03bd \u2212 1| from energy decay",
+    "values": {
+      "float16c": 0.0011209317155864706,
+      "float16s": 0.00046306196649625875,
+      "float32": 0.0009702197297924986
+    }
+  },
+  "steps": 518,
+  "wall_seconds": 0.01691210499848239
+}

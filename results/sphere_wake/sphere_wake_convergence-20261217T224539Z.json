@@ -1,0 +1,87 @@
+{
+  "backend": "none (analysis)",
+  "case": "sphere_wake_convergence",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T22:45:39Z"
+  },
+  "mlups": null,
+  "params": {
+    "collision": "trt",
+    "length_d": 16.0,
+    "outlet": "nonreflecting",
+    "reynolds": 300.0,
+    "storage": "float16s",
+    "u_inlet": 0.05,
+    "upstream_d": 4.0,
+    "width_d": 8.0
+  },
+  "results": {
+    "cd": {
+      "band": [
+        0.6671509853780135,
+        0.6821736607751614
+      ],
+      "band_vs_johnson_patel": [
+        0.016998453320142604,
+        0.039898873132867996
+      ],
+      "fits_in_band": [
+        "all grids",
+        "three finest",
+        "leave out D = 32",
+        "leave out D = 48"
+      ],
+      "method": "power law (all grids)",
+      "p": 1.6289425733160936,
+      "value": 0.6700731995925435,
+      "vs_johnson_patel": 0.021453048159365107
+    },
+    "csv": "convergence.csv",
+    "inputs": [
+      "re300-3d/sphere_wake-20261217T101040Z.json",
+      "re300-study/sphere_wake-20261217T094240Z.json",
+      "re300-3d-d48/sphere_wake-20261217T143442Z.json",
+      "re300-d64/sphere_wake-20261217T222821Z.json"
+    ],
+    "json": "convergence.json",
+    "literature_range": {
+      "cd": [
+        0.655,
+        0.683
+      ],
+      "cl": [
+        0.061,
+        0.071
+      ],
+      "st": [
+        0.134,
+        0.137
+      ]
+    },
+    "st": {
+      "band": [
+        0.13280187560928602,
+        0.13345723670265713
+      ],
+      "band_vs_johnson_patel": [
+        -0.03064324372783933,
+        -0.025859586111991795
+      ],
+      "fits_in_band": [],
+      "method": "plateau: no interior power-law order; mean of the two finest grids",
+      "p": null,
+      "value": 0.13312955615597158,
+      "vs_johnson_patel": -0.028251414919915563
+    }
+  },
+  "steps": 0,
+  "wall_seconds": 0.12473936699097976
+}

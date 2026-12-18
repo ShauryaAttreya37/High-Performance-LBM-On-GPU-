@@ -1,0 +1,63 @@
+{
+  "method": "second half of each history; lift projected on its mean direction; St = peak of the detrended, Hann-windowed lift spectrum in St band (0.05, 0.5); amplitudes are half peak-to-peak after a 1 D/U moving average (removes 16-bit acoustic noise); steady if lift r.m.s. < 1e-3",
+  "reference": "Johnson & Patel 1999 via Liska & Colonius 2017 Table 5",
+  "jp_re300": {
+    "cd": 0.656,
+    "cd_amplitude": 0.0035,
+    "cl": 0.069,
+    "cl_amplitude": 0.016,
+    "st": 0.137
+  },
+  "runs": [
+    {
+      "record": "sphere_wake-20261217T124124Z.json",
+      "history": "sphere_wake-Re300-D24-u0.05-trt-float32-nonreflecting-ramp-20261217T113032Z.npz",
+      "diameter": 24,
+      "u_inlet": 0.05,
+      "storage": "float32",
+      "width_d": 12.0,
+      "length_d": 16.0,
+      "upstream_d": 4.0,
+      "reynolds": 300.0,
+      "status": "completed",
+      "cd_mean": 0.7227496722313875,
+      "cl_mean": 0.067806678370887,
+      "cd_amplitude_1du": 0.004325570587969008,
+      "cl_amplitude_1du": 0.020892473041746146,
+      "strouhal": 0.13163196698633828,
+      "regime": "periodic",
+      "mass_drift": 4.651502027996912e-08,
+      "wall_seconds": 4142.8764726910085,
+      "mlups": 741.8934366642022,
+      "steps": 96000,
+      "cd_vs_jp": 0.10175254913321274,
+      "st_vs_jp": -0.03918272272745793,
+      "cl_vs_jp": -0.017294516363956625
+    },
+    {
+      "record": "sphere_wake-20261217T135915Z.json",
+      "history": "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T124612Z.npz",
+      "diameter": 24,
+      "u_inlet": 0.05,
+      "storage": "float16s",
+      "width_d": 16.0,
+      "length_d": 16.0,
+      "upstream_d": 4.0,
+      "reynolds": 300.0,
+      "status": "completed",
+      "cd_mean": 0.7237706123052153,
+      "cl_mean": 0.06795713495349448,
+      "cd_amplitude_1du": 0.005904429427495694,
+      "cl_amplitude_1du": 0.024538240822467104,
+      "strouhal": 0.13119160526593276,
+      "regime": "periodic",
+      "mass_drift": 7.659200651932707e-06,
+      "wall_seconds": 4202.7759298690435,
+      "mlups": 1300.12392456294,
+      "steps": 96000,
+      "cd_vs_jp": 0.10330886022136476,
+      "st_vs_jp": -0.042397041854505435,
+      "cl_vs_jp": -0.015113986181239492
+    }
+  ]
+}

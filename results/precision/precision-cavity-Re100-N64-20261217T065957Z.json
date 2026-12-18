@@ -1,0 +1,66 @@
+{
+  "backend": "cuda-aa",
+  "case": "precision-cavity-Re100-N64",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T06:59:57Z"
+  },
+  "mlups": null,
+  "params": {
+    "collision": "trt",
+    "d": 2,
+    "dtype": "float32",
+    "force": [
+      0.0,
+      0.0
+    ],
+    "lattice": "D2Q9",
+    "magic": 0.1875,
+    "shape": [
+      66,
+      66
+    ],
+    "storage": null,
+    "storages": [
+      "float32",
+      "float16s",
+      "float16c"
+    ],
+    "tau": 0.692,
+    "tau_profile_x": null,
+    "viscosity": 0.06399999999999997
+  },
+  "results": {
+    "case": "Lid-driven cavity Re = 100, N = 64",
+    "csv": "accuracy.csv",
+    "details": {
+      "float16c": {
+        "seconds": 0.06011983999997028,
+        "steps": 10880
+      },
+      "float16s": {
+        "seconds": 0.06654344400158152,
+        "steps": 14080
+      },
+      "float32": {
+        "seconds": 0.04718079599842895,
+        "steps": 9600
+      }
+    },
+    "metric": "max |u \u2212 Ghia| on centrelines / U",
+    "values": {
+      "float16c": 0.00507582190513578,
+      "float16s": 0.0056050499868393056,
+      "float32": 0.00535892704009977
+    }
+  },
+  "steps": 14080,
+  "wall_seconds": 0.17384407999998075
+}

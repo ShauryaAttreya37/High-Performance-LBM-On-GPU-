@@ -1,0 +1,2 @@
+backend,dtype,size,steps,seconds,mlups,bandwidth_gbs,fraction_of_peak,fits_in_l2
+numpy,float32,1024,3,0.9593728859999828,3.278941948334421,0.23608382028007832,nan,False

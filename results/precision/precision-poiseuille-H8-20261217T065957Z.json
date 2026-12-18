@@ -1,0 +1,72 @@
+{
+  "backend": "cuda-aa",
+  "case": "precision-poiseuille-H8",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T06:59:57Z"
+  },
+  "mlups": null,
+  "params": {
+    "collision": "trt",
+    "d": 2,
+    "dtype": "float32",
+    "force": [
+      0.0010416666666666667,
+      0.0
+    ],
+    "lattice": "D2Q9",
+    "magic": 0.1875,
+    "shape": [
+      10,
+      4
+    ],
+    "storage": null,
+    "storages": [
+      "float32",
+      "float16s",
+      "float16c"
+    ],
+    "tau": 1.0,
+    "tau_profile_x": null,
+    "viscosity": 0.16666666666666666
+  },
+  "results": {
+    "case": "Poiseuille H = 8, H\u00b2/\u03bd = 384",
+    "csv": "accuracy.csv",
+    "details": {
+      "float16c": {
+        "h2_over_nu": 384.0,
+        "seconds": 0.008798571998340776,
+        "steps": 266,
+        "u_max": 0.05
+      },
+      "float16s": {
+        "h2_over_nu": 384.0,
+        "seconds": 0.014830973999778507,
+        "steps": 304,
+        "u_max": 0.05
+      },
+      "float32": {
+        "h2_over_nu": 384.0,
+        "seconds": 0.20639153999945847,
+        "steps": 532,
+        "u_max": 0.05
+      }
+    },
+    "metric": "relative L2 error vs analytic",
+    "values": {
+      "float16c": 0.0038628320270367505,
+      "float16s": 0.005421244844898289,
+      "float32": 2.1999185275264956e-06
+    }
+  },
+  "steps": 532,
+  "wall_seconds": 0.23002108599757776
+}

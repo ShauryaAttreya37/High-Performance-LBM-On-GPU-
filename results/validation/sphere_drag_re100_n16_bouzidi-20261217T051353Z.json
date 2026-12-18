@@ -1,0 +1,54 @@
+{
+  "backend": "cuda-aa",
+  "case": "sphere_drag_re100_n16_bouzidi",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T05:13:53Z"
+  },
+  "mlups": null,
+  "params": {
+    "collision": "trt",
+    "d": 3,
+    "dtype": "float32",
+    "force": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "lattice": "D3Q19",
+    "magic": 0.1875,
+    "shape": [
+      160,
+      160,
+      323
+    ],
+    "storage": null,
+    "tau": 0.524,
+    "viscosity": 0.008000000000000007
+  },
+  "results": {
+    "box_diameters": [
+      20,
+      10,
+      10
+    ],
+    "cd": 1.126594392274779,
+    "cd_averaged_over": "second half of the run",
+    "error_vs_clift_grace_weber": 0.036409018571683216,
+    "method": "bouzidi",
+    "n": 16,
+    "reference_clift_grace_weber": 1.0870171641572397,
+    "reference_schiller_naumann": 1.0917310910948732,
+    "reynolds": 100.0,
+    "velocity": 0.05
+  },
+  "steps": 19200,
+  "wall_seconds": 298.4557183630004
+}

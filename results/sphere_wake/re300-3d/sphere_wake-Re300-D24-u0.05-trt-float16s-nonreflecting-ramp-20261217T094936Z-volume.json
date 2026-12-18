@@ -1,0 +1,79 @@
+{
+  "files": [
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol00.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol01.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol02.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol03.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol04.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol05.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol06.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol07.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol08.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol09.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol10.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol11.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol12.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol13.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol14.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol15.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol16.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol17.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol18.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol19.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol20.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol21.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol22.npz",
+    "sphere_wake-Re300-D24-u0.05-trt-float16s-nonreflecting-ramp-20261217T094936Z-vol23.npz"
+  ],
+  "time": [
+    186.10416666666666,
+    186.70833333333334,
+    187.3125,
+    187.91666666666666,
+    188.52083333333334,
+    189.125,
+    189.72916666666666,
+    190.33333333333334,
+    190.9375,
+    191.54166666666666,
+    192.14583333333334,
+    192.75,
+    193.35416666666666,
+    193.95833333333334,
+    194.5625,
+    195.16666666666666,
+    195.77083333333334,
+    196.375,
+    196.97916666666666,
+    197.58333333333334,
+    198.1875,
+    198.79166666666666,
+    199.39583333333334,
+    200.0
+  ],
+  "array_order": "(z, y, x)",
+  "shape": [
+    96,
+    96,
+    193
+  ],
+  "spacing_d": 0.08333333333333333,
+  "origin_d": [
+    -4.041666666666667,
+    -3.9791666666666665,
+    -3.9791666666666665
+  ],
+  "sphere_centre_d": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "sphere_radius_d": 0.5,
+  "stride": 2,
+  "units": {
+    "q": "(U / D)^2",
+    "omega_x": "U / D",
+    "speed": "U",
+    "time": "D / U"
+  }
+}

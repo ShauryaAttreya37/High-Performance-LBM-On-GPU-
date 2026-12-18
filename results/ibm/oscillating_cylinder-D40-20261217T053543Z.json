@@ -1,0 +1,61 @@
+{
+  "backend": "cuda-aa",
+  "case": "oscillating_cylinder-D40",
+  "environment": {
+    "cuda_runtime": "13020",
+    "cupy": "14.2.0",
+    "git_dirty": true,
+    "git_sha": "1fc9edc69edd9e562e8a079e8dd618752566d970",
+    "gpu_driver": "13050",
+    "gpu_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "numpy": "2.5.4",
+    "python": "3.12.14",
+    "timestamp_utc": "2026-12-17T05:35:43Z"
+  },
+  "mlups": 161.94120897653602,
+  "params": {
+    "collision": "trt",
+    "d": 2,
+    "dtype": "float32",
+    "force": [
+      0.0,
+      0.0
+    ],
+    "lattice": "D2Q9",
+    "magic": 0.1875,
+    "shape": [
+      800,
+      800
+    ],
+    "storage": null,
+    "tau": 0.56,
+    "viscosity": 0.020000000000000018
+  },
+  "results": {
+    "amplitude": 31.830988618379067,
+    "cd": 2.06433244258238,
+    "ci": 1.5514710991528937,
+    "config": {
+      "average_cycles": 3,
+      "backend": "cuda-aa",
+      "box_d": 20.0,
+      "collision": "trt",
+      "cycles": 6,
+      "diameter": 40,
+      "dtype": "float32",
+      "snapshots": 8,
+      "u_target": 0.05
+    },
+    "data": "oscillating_cylinder-D40-20261217T053543Z.npz",
+    "period": 4000,
+    "reference": {
+      "cd": 2.09,
+      "ci": 1.45,
+      "source": "Duetsch et al. 1998 via Wang & Zhong 2019 Table II"
+    },
+    "rms_vs_reference": 0.11010367461386933,
+    "u_max": 0.05
+  },
+  "steps": 24000,
+  "wall_seconds": 94.84923631899983
+}
